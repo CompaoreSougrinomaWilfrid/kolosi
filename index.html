@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kolosi</title>
+<meta name="description" content="Avant de payer par argent mobile, vérifiez un message, un lien, un numéro ou une application reçue. Gratuit, sans compte, sans rien envoyer.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kolosi : avant de payer, vérifiez">
+<meta property="og:description" content="Un message, un lien, un numéro ou une application reçue : ce qui peut être prouvé, et quoi faire. Rien ne sort de votre téléphone.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https:; form-action 'self'; base-uri 'none'">
+<link rel="canonical" href="https://compaoresougrinomawilfrid.github.io/kolosi/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta property="og:url" content="https://compaoresougrinomawilfrid.github.io/kolosi/">
+<meta property="og:image" content="https://compaoresougrinomawilfrid.github.io/kolosi/apercu.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b2a72'/%3E%3Cg stroke-width='3.4'%3E%3Cpath d='M5 9h22M5 16h22M5 23h22' stroke='%23ffc53d'/%3E%3Cpath d='M9 5v7M9 20v7M16 5v2M16 12v8M16 25v2M23 5v7M23 20v7' stroke='%233fd0c0'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2b2a72">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band ink top">
+  <div class="wide bar">
+    <a class="brand" href="#verifier"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h24M4 16h24M4 23h24" class="weft"/><path d="M9 4v8M9 20v8M16 4v3M16 12v8M16 25v3M23 4v8M23 20v8" class="warp"/></svg>Kolosi</a>
+    <nav aria-label="Rubriques"><a href="#verifier">Vérifier</a><a href="#urgence">Urgence</a><a href="#proteger">Me protéger</a><a href="#projet">Le projet</a></nav>
+  </div>
+</header>
+
+<main>
+<div class="view" id="v-verifier">
+<section class="band ink hero" id="verifier">
+  <div class="wide">
+    <h1>Avant de payer, vérifiez</h1>
+    <p class="lede">Un message, un lien, un numéro ou une application reçue : Kolosi dit ce qui peut être prouvé, et quoi faire. Rien ne sort de votre téléphone.</p>
+    <div class="tool desk" id="drop">
+      <div class="ask">
+        <label for="message">Collez un message, un lien ou un numéro</label>
+        <textarea id="message" rows="5" maxlength="2000" spellcheck="false" autocomplete="off"></textarea>
+        <div class="inputs">
+          <button type="button" class="btn small" id="paste">Coller</button>
+          <input type="file" id="file" class="away" accept=".apk,.xapk,.apks,application/vnd.android.package-archive"><label for="file" class="btn small">Choisir une application (.apk)</label>
+          <button type="button" class="btn small bare" id="clear">Effacer</button>
+        </div>
+      </div>
+      <div class="answer" id="answer" aria-live="polite"></div>
+      <div class="try"><p class="mini" id="samples-name">Essayer avec un exemple</p><div class="chips" id="samples" role="group" aria-labelledby="samples-name"></div></div>
+    </div>
+    <p class="late"><a href="#urgence">Déjà payé, ou déjà donné un code ? <b>Voir les gestes d'urgence</b></a></p>
+  </div>
+</section>
+<div class="cloth" aria-hidden="true"></div>
+<section class="band">
+  <div class="wide">
+    <h2 class="big">Trois réflexes, même sans Kolosi</h2>
+    <div class="reflexes">
+      <div><h3>Le solde, pas le message</h3><p>Un message de dépôt se copie. Composez vous-même le code de votre opérateur et regardez votre solde.</p></div>
+      <div><h3>L'ancien numéro, pas le nouveau</h3><p>Un proche demande de l'argent depuis un nouveau numéro ? Appelez-le sur celui que vous connaissiez déjà.</p></div>
+      <div><h3>Un code ne se dit jamais</h3><p>Aucun agent n'a besoin de votre code secret, ni d'un code reçu par SMS. Celui qui le demande est un voleur.</p></div>
+    </div>
+    <div id="install" hidden><h3>Gardez Kolosi sur votre téléphone</h3><p class="wide-text">Installé, il marche sans connexion. Vous pouvez alors partager un message vers Kolosi depuis WhatsApp ou vos SMS, sans rien copier.</p><button type="button" class="btn dark" id="install-go">Installer</button></div>
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-urgence" hidden>
+<section class="band ink hero" id="urgence">
+  <div class="wide">
+    <h1>Que s'est-il passé ?</h1>
+    <div class="cases" id="cases" role="group" aria-label="Situations"></div>
+    <div class="seg-line"><span id="operator-name">Votre opérateur au Burkina Faso</span><div class="seg" id="operators" role="group" aria-labelledby="operator-name"></div></div>
+  </div>
+</section>
+<section class="band">
+  <div class="wide split even">
+    <ol class="now" id="now" aria-live="polite"></ol>
+    <div class="paper" id="plainte">
+      <h2>Le texte de votre plainte</h2>
+      <p class="note">Remplissez ce que vous savez. Tout reste sur votre téléphone.</p>
+      <form id="complaint">
+        <div class="field"><label for="c-when">Quand</label><input type="datetime-local" id="c-when"></div>
+        <div class="field"><label for="c-sum">Montant, en F CFA</label><input type="text" id="c-sum" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label for="c-to">Numéro qui a reçu l'argent</label><input type="text" id="c-to" inputmode="tel" autocomplete="off"></div>
+        <div class="field"><label for="c-ref">Référence de l'opération</label><input type="text" id="c-ref" autocomplete="off"></div>
+        <div class="field full"><label for="c-story">Ce qui s'est passé</label><textarea id="c-story" rows="3" maxlength="1500"></textarea></div>
+      </form>
+      <pre id="letter" tabindex="0" aria-label="Texte de la plainte"></pre>
+      <p class="acts"><button type="button" class="btn dark" id="letter-copy">Copier le texte</button><a class="btn small" id="letter-mail" href="#urgence">L'envoyer à la BCLCC</a></p>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-proteger" hidden>
+<section class="band ink hero" id="proteger">
+  <div class="wide">
+    <h1>Huit gestes à faire une fois</h1>
+    <p class="lede">Ils protègent votre argent et vos données. Kolosi retient sur ce téléphone ceux qui sont faits.</p>
+    <p class="count score"><b id="habit-count"></b></p>
+  </div>
+</section>
+<section class="band">
+  <div class="wide"><ul class="habits" id="habits"></ul><p class="note" id="habits-note"></p></div>
+</section>
+<section class="band ink" id="masquer">
+  <div class="wide split even">
+    <div><h2 class="big">Masquer mes données avant de partager un message</h2><p class="lede">Numéros, codes, solde, noms et cartes sont cachés. Touchez un morceau pour le montrer ou le cacher.</p>
+      <label class="mini" for="raw">Message à partager</label><textarea id="raw" rows="6" maxlength="3000" spellcheck="false"></textarea></div>
+    <div class="paper"><h3>Version à partager</h3><div class="masked" id="masked" aria-live="polite"></div><p class="acts"><button type="button" class="btn dark" id="masked-copy">Copier</button></p></div>
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-projet" hidden>
+<section class="band ink hero" id="projet">
+  <div class="wide">
+    <h1>Une arnaque laisse des traces chez cinq acteurs. Aucun ne les voit toutes.</h1>
+    <p class="lede">Le contrôle gratuit est la porte d'entrée. Derrière, Kolosi relie ce que voient le téléphone, le télécom et les opérateurs d'argent mobile, pour arrêter l'envoi avant le retrait. Les données des clients restent chez chacun.</p>
+    <p class="acts"><a class="btn hot" href="#pilote">Proposer un pilote de 60 jours</a><a class="btn line" href="#preuves">Voir les mesures</a></p>
+    <nav class="inner scroll" aria-label="Parties du projet"><a href="#probleme">Le problème</a><a href="#reseau">Six marques, un propriétaire</a><a href="#chaine">La chaîne</a><a href="#preuves">Preuves</a><a href="#rentabilite">Rentabilité</a><a href="#pilote">Pilote</a><a href="#sante">Santé</a><a href="#limites">Limites</a></nav>
+  </div>
+</section>
+<div class="cloth" aria-hidden="true"></div>
+
+<section class="band" id="probleme">
+  <div class="wide">
+    <h2 class="big">L'argent part en quelques secondes, la plainte vient après</h2>
+    <div class="figures" id="figures"></div>
+    <p class="wide-text">Depuis le 2 novembre 2026, tout envoi entre opérateurs de l'UEMOA passe par la plateforme instantanée PI-SPI, et un client peut détenir deux fois plus d'argent sur son compte. L'argent volé change d'établissement en quelques secondes : l'opérateur de la victime ne voit pas le compte de l'escroc, l'opérateur de l'escroc ne voit pas la victime. <span id="src-probleme"></span></p>
+  </div>
+</section>
+
+<section class="band ink" id="reseau">
+  <div class="wide">
+    <h2 class="big">Six marques, trois pays, un seul propriétaire</h2>
+    <p class="wide-text">Ces adresses figurent parmi les sites les plus visités de la région en novembre 2026. Chacune porte le nom d'une marque sans être dans son annuaire. Chaque marque n'y voit que son propre nom ; lues ensemble, elles désignent la même source.</p>
+    <div class="same" id="same"></div>
+    <p class="wide-text" id="same-text"></p>
+    <p class="note" id="same-note"></p>
+  </div>
+</section>
+
+<section class="band" id="chaine">
+  <div class="wide">
+    <h2 class="big">Un détecteur seul ne peut pas marcher. Une chaîne, si.</h2>
+    <p class="wide-text" id="rare"></p>
+  </div>
+</section>
+<section class="band ink">
+  <div class="wide">
+    <div class="loom">
+      <div><div class="weave" id="weave"></div><div class="stages" id="stages" role="group" aria-label="Étapes du réseau"></div></div>
+      <div class="outcome" aria-live="polite">
+        <p class="count"><b id="caught"></b></p>
+        <p id="caught-text"></p>
+        <p class="note">Calcul exact, mais sur des hypothèses que le pilote doit mesurer. Seule la reconnaissance des messages est déjà mesurée.</p>
+        <div class="field"><label for="prior">Une arnaque sur <output id="prior-out"></output> envois</label><input type="range" id="prior" min="3.7" max="6" step="0.05"></div>
+        <div class="field"><label for="tolerance">Fausses alertes acceptées par arnaque arrêtée</label><select id="tolerance"><option value="1">1</option><option value="3">3, comme au Royaume-Uni</option><option value="10">10</option></select></div>
+      </div>
+    </div>
+    <details><summary>D'où viennent ces nombres</summary><div id="origins"></div></details>
+    <h3 class="apart">Ce que change un opérateur relié : plus aucune question à poser</h3>
+    <div class="desk-table" id="linked"></div>
+  </div>
+</section>
+
+<section class="band" id="preuves">
+  <div class="wide">
+    <h2 class="big">Ce qui est mesuré, sur de vraies données publiques</h2>
+    <p class="wide-text">Chaque mesure se refait avec une commande du code. Ce qui sert à tester n'a jamais servi à apprendre.</p>
+    <div class="proofs" id="proofs"></div>
+    <h3 class="apart">Le principe a déjà marché ailleurs</h3>
+    <div class="figures two" id="elsewhere"></div>
+  </div>
+</section>
+
+<section class="band ink" id="rentabilite">
+  <div class="wide">
+    <h2 class="big">Ce que cela rapporte à celui qui paie</h2>
+    <p class="wide-text">Le contrôle reste gratuit pour le public. Paient ceux qui supportent les pertes et les réclamations : opérateurs, banques, et marques dont le nom est emprunté.</p>
+    <div class="calc">
+      <form id="calc">
+        <div class="field"><label for="preset">Périmètre</label><select id="preset"><option value="burkina">Burkina Faso, tous opérateurs</option><option value="emetteur">Un opérateur, 10 % du marché burkinabè</option><option value="uemoa">Les huit pays de l'UEMOA</option></select></div>
+        <div class="field"><label for="ops">Opérations par mois, en millions</label><input type="number" id="ops" min="0" step="any" inputmode="decimal"></div>
+        <div class="field"><label for="loss">Pertes par arnaque et par mois, en millions de F CFA</label><input type="number" id="loss" min="0" step="any" inputmode="decimal"></div>
+        <div class="field"><label for="price">Prix par opération, en F CFA</label><input type="number" id="price" min="0" step="any" inputmode="decimal"></div>
+        <div class="field"><label for="stopped">Part des arnaques arrêtées : <output id="stopped-out"></output></label><input type="range" id="stopped" min="0" max="80" step="1"></div>
+      </form>
+      <div class="yield" aria-live="polite">
+        <p class="count"><b id="ratio"></b></p><p id="ratio-text"></p>
+        <dl id="yield"></dl>
+      </div>
+    </div>
+    <p class="wide-text" id="calc-note"></p>
+  </div>
+</section>
+
+<section class="band" id="pilote">
+  <div class="wide">
+    <h2 class="big">Le pilote : 60 jours, en observation, sans rien bloquer</h2>
+    <ol class="steps" id="steps"></ol>
+    <div class="deal">
+      <div><h3>Ce que l'institution apporte</h3><ul><li>Son annuaire : ses vrais sites, ses vrais numéros, la signature de son application</li><li>Ses arnaques confirmées des douze derniers mois et autant d'opérations ordinaires, lues sur place</li><li>Un responsable fraude, deux heures par semaine</li></ul></div>
+      <div><h3>Ce qu'elle reçoit</h3><ul><li>La liste des adresses qui empruntent son nom, chaque semaine</li><li>Le poids réel de chaque signal sur ses propres clients</li><li>Le nombre d'arnaques qui auraient été arrêtées, et le nombre de clients dérangés à tort</li></ul></div>
+      <div><h3>Ce qui ne sort jamais</h3><ul><li>Le texte des messages</li><li>Les noms, les soldes, les numéros en clair</li><li>Les opérations</li></ul></div>
+    </div>
+    <p class="verdict-line" id="stop-rule"></p>
+    <p class="acts"><a class="btn dark" href="https://compaoresougrinomawilfrid.github.io/#contact">Écrire à Wilfrid Compaoré</a></p>
+  </div>
+</section>
+
+<section class="band ink" id="sante">
+  <div class="wide">
+    <h2 class="big">La même chaîne, ailleurs : une vague épidémique se voit d'abord chez le voisin</h2>
+    <div class="split even">
+      <div><p id="health-text"></p><p id="health-limit"></p><p>Pour un hôpital, la partie intrusion sert telle quelle : elle ne regarde que la forme des connexions, jamais un dossier de patient.</p></div>
+      <div id="health"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="limites">
+  <div class="wide">
+    <h2 class="big">Ce que cette version ne prouve pas</h2>
+    <ul class="limits" id="limits"></ul>
+    <h3>Sources</h3>
+    <ol class="sources" id="sources"></ol>
+  </div>
+</section>
+</div>
+</main>
+<footer class="band ink"><div class="wide"><p id="foot"></p><p>Projet de <a href="https://compaoresougrinomawilfrid.github.io">Wilfrid Compaoré</a>, doctorant en apprentissage fédéré frugal.</p></div></footer>
+<script src="data.js"></script><script src="text.js"></script><script src="links.js"></script><script src="apps.js"></script><script src="verify.js"></script><script src="app.js"></script>
+</body>
+</html>

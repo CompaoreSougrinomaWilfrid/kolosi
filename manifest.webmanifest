@@ -1,0 +1,24 @@
+{
+  "name": "Kolosi, avant de payer",
+  "short_name": "Kolosi",
+  "description": "Vérifier un message, un lien, un numéro ou une application avant de payer.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2b2a72",
+  "theme_color": "#2b2a72",
+  "categories": ["security", "utilities"],
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-pleine-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Urgence", "url": "./#urgence" }, { "name": "Me protéger", "url": "./#proteger" }],
+  "share_target": {
+    "action": "./partage",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "title": "title", "text": "text", "url": "url", "files": [{ "name": "fichier", "accept": ["application/vnd.android.package-archive", ".apk"] }] }
+  }
+}
