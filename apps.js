@@ -112,6 +112,7 @@ const Applis = (() => {
     while (at + 8 <= raw.length) {
       const kind = v.getUint16(at, true), head = v.getUint16(at + 2, true), size = v.getUint32(at + 4, true);
       if (size < 8 || at + size > raw.length) break;
+      if (head < 8 || head > size) throw new Unreadable(BROKEN);
       if (kind === 1) {
         const count = v.getUint32(at + 8, true), flags = v.getUint32(at + 16, true), body = v.getUint32(at + 20, true);
         for (let i = 0; i < count; i++) {
