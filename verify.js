@@ -1,7 +1,7 @@
 /* Check first, guess second. Twin of src/fedbridge/verify.py; the rules and every sentence are in claims.json. */
 "use strict";
 const Verifier = (() => {
-  let rules, claims, protect, notice;
+  let rules, claims, protect, ordinary, notice;
   const AMOUNT = /(\d[\d.,\u00a0\u202f ]*)\s?(?:f\s?cfa|fcfa|cfa|xof|francs?|frs?|f)(?![a-z])/gi;
   const PHONE = /(?:^|[^\w#*./])((?:\+|00)?\d(?:[ .-]?\d){7,13})(?![\w#])/g;
   const LETTER = /\p{L}/u, FILE = /\w\.(?:apk|xapk|apks)\b/i;
@@ -10,13 +10,15 @@ const Verifier = (() => {
     rules = json;
     claims = json.claims.map((c) => ({ ...c, rule: new RegExp(c.re), unless: new RegExp(c.not ?? "(?!)") }));
     protect = new RegExp(json.protect, "g");
+    ordinary = new RegExp(json.ordinary, "g");
     notice = new RegExp(json.notice);
   }
 
   const plain = (message) => ` ${Texte.words(Texte.clean(message)).join(" ")} `;
+  const noticed = (message) => Texte.parts(message).some((p) => notice.test(plain(p)));
   function reading(message) {
-    const text = plain(message).replace(protect, " ");
-    return claims.filter((c) => c.rule.test(text) && !c.unless.test(text)).map(({ id, kind, say }) => ({ id, kind, say }));
+    const texts = Texte.parts(message).map((p) => plain(p).replace(protect, " ").replace(ordinary, " "));
+    return claims.filter((c) => texts.some((t) => c.rule.test(t) && !c.unless.test(t))).map(({ id, kind, say }) => ({ id, kind, say }));
   }
 
   const amounts = (message) => [...message.matchAll(AMOUNT)].map((m) =>
@@ -39,11 +41,11 @@ const Verifier = (() => {
     if (LETTER.test(without(message, found).replace(/https?:\/\//g, ""))) return "message";
     return found.length ? "lien" : phones(message).length ? "numero" : "message";
   }
-  const cited = (message) => [...new Set(Texte.words(Texte.clean(message)).map((w) => Liens.WORDS.get(w) || Liens.LABELS.get(w)).filter(Boolean))];
+  const cited = (message) => [...new Set(Texte.parts(message).flatMap((p) => Texte.words(Texte.clean(p))).map((w) => Liens.WORDS.get(w) || Liens.LABELS.get(w)).filter(Boolean))];
 
   function verify(message, chance = 0, { limit = 0.5, account = null, reported = null, sender = null, seen = null } = {}) {
     const kind = what(message), found = kind === "message" ? reading(message) : [], ids = new Set(found.map((c) => c.id));
-    const urls = Liens.find(message), phone = numbers(message), names = kind === "message" ? cited(message) : [], checks = [];
+    const urls = Liens.find(message).map(Liens.final), phone = numbers(message), names = kind === "message" ? cited(message) : [], checks = [];
     const any = (...k) => k.some((x) => ids.has(x)), only = (...k) => [...ids].every((x) => k.includes(x));
     const pushes = !only("envoi", "argent", "nouveau", "secret");
     const check = (key, state = "", fields = {}) => {
@@ -52,8 +54,9 @@ const Verifier = (() => {
       checks.push({ key, question, answer, state: state || usual, who });
     };
 
-    const hidden = Texte.disguise(message);
+    const hidden = Texte.parts(message).map(Texte.disguise).find(Boolean);
     if (hidden) check("texte", "", { why: hidden });
+    if (Array.from(message).length > Texte.READ) check("long");
     if (any("depot", "envoi")) {
       const sums = amounts(message), firm = any("depot", "retour");       /* a relative may only be about to send it */
       if (account && sums.length) check(account.includes(sums[0]) ? "registre_oui" : firm ? "registre_non" : "registre_attente");
@@ -61,7 +64,7 @@ const Verifier = (() => {
       else check("registre_inconnu");
     }
     if (sender === "numero" || sender === "whatsapp") {
-      if (ids.has("depot") && notice.test(plain(message))) check(`avis_${sender}`);
+      if (ids.has("depot") && noticed(message)) check(`avis_${sender}`);
       else if (names.length && any("identite", "gain", "menace")) check(`service_${sender}`, "", { brand: names[0] });
     } else if (sender === "nom" && found.length) check("nom");
 
@@ -79,7 +82,7 @@ const Verifier = (() => {
       }
       check(key, state, { host: o.host, brand, why: o.why });
       page ||= ["ouvert", "inconnu", "installe"].includes(key);
-      shady ||= state !== "" || !["officiel", "public", "ouvert", "inconnu", "installe"].includes(key);
+      shady ||= state !== "" || !["officiel", "public", "ouvert", "inconnu", "installe", "magasin"].includes(key);
       if (o.apk && key !== "officiel" && key !== "public") check("apk", brand ? "faux" : "");
       const told = reported?.[o.owner] ?? 0;
       if (told && key !== "officiel" && key !== "public" && !Liens.PLATFORMS.has(o.owner)) check("lien_signale", told >= rules.reports_needed ? "faux" : "", { host: o.owner, times: told });
@@ -92,22 +95,30 @@ const Verifier = (() => {
       else if (reported) check("num_vierge", "", { number: said });
       if (rules.countries[code]) check("num_ailleurs", any("identite", "gain", "frais", "nouveau") ? "suspect" : "", { number: said, where: rules.countries[code] });
     }
+    if (ids.has("chantage")) check("chantage");
     if (ids.has("code")) check("code");
     if (ids.has("ussd")) check("ussd");
 
     const states = new Set(checks.map((c) => c.state)), keys = new Set(checks.map((c) => c.key));
-    const risky = any("retour", "payer", "frais", "abonnement") || (any("gain", "menace", "nouveau", "secret") && (urls.length > 0 || phone.size > 0))
+    const risky = any("retour", "payer", "frais", "avance", "abonnement", "placement", "fortune", "magie") || (any("gain", "menace", "nouveau", "secret", "pret") && (urls.length > 0 || phone.size > 0 || ids.has("partage")))
       || (ids.has("argent") && any("nouveau", "secret")) || (ids.has("identite") && ids.has("menace"));
     const likely = kind === "message" && chance >= limit;           /* nothing else accuses the message: said as such */
+    /* An official link vouches for itself only: anybody can add one to a trap. It settles the message when nothing else can be done with it. */
+    const own = keys.has("registre_oui") || keys.has("solde_oui");
+    const elsewhere = !only("depot", "envoi", "gain", "menace", "identite", "partage") || [...phone].some(([n, [code]]) => !(n in rules.official_numbers && (code === "" || code === "226")));
+    const vouched = own || (states.has("bon") && !elsewhere);
+    if (!vouched) for (const c of checks) if (c.key === "officiel" || c.key === "public") { c.state = "neutre"; c.answer += rules.added; }       /* no green tick on the honest link of a trap */
     const verdict = states.has("faux") ? "arnaque"
-      : states.has("suspect") || (risky && !(states.has("bon") && only("depot", "envoi", "gain", "menace", "identite"))) ? "mefiance"
-      : states.has("bon") && !states.has("ouvert") ? "verifie"                  /* a check wins over the model */
+      : states.has("suspect") || (risky && !(vouched && only("depot", "envoi", "gain", "menace", "identite"))) ? "mefiance"
+      : vouched && !states.has("ouvert") ? "verifie"                            /* a check wins over the model */
       : keys.has("masqué") || likely ? "mefiance"
-      : states.has("ouvert") || kind === "numero" ? "a_verifier" : "rien";
+      : states.has("ouvert") || states.has("bon") || kind === "numero" || ids.has("nouveau") ? "a_verifier" : "rien";
     const due = new Set(ids);
     if (seen !== null && any("depot", "envoi")) { due.delete("depot"); due.delete("envoi"); if (!seen) due.add("vide"); }
     if (any("frais") && !any("nouveau")) due.delete("payer");
-    for (const [k, on] of [["app", keys.has("apk") || keys.has("fichier")], ["lien", shady], ["page", page && !shady], ["numero", kind === "numero"]]) if (on) due.add(k);
+    for (const [k, on] of [["app", keys.has("apk") || keys.has("fichier")], ["lien", shady], ["page", page && !shady], ["numero", kind === "numero" || ids.has("argent")], ["payer", ids.has("nouveau")]]) if (on) due.add(k);
+    if (due.has("payer") && kind === "message") due.delete("numero");        /* the same advice, for a relative with a new number */
+    if (ids.has("chantage")) { due.clear(); due.add("chantage"); }           /* calling the sender would be the worst advice */
     let advice = [];
     if (verdict !== "verifie") {
       advice = Object.entries(rules.advice).filter(([k]) => due.has(k)).map(([, t]) => t);
@@ -115,9 +126,9 @@ const Verifier = (() => {
     }
     /* a question is asked only when its answer can settle something */
     const settled = checks.some((c) => c.state === "faux" && !/^(?:avis|service|solde)_/.test(c.key) && c.key !== "autre");
-    const telling = (ids.has("depot") && notice.test(plain(message))) || (names.length > 0 && any("identite", "gain", "menace"));
+    const telling = (ids.has("depot") && noticed(message)) || (names.length > 0 && any("identite", "gain", "menace"));
     const asks = settled ? [] : [...(telling ? ["sender"] : []), ...(any("depot", "envoi") && !account ? ["seen"] : [])];
-    const basis = kind !== "message" ? "" : verdict === "verifie" ? (keys.has("registre_oui") || keys.has("solde_oui") ? "" : "lien")
+    const basis = kind !== "message" ? (verdict === "a_verifier" && keys.has("magasin") ? "magasin" : "") : verdict === "verifie" ? (own ? "" : "lien") : verdict === "a_verifier" && states.has("bon") ? "reste"
       : likely && verdict === "mefiance" && !risky && !states.has("suspect") && !keys.has("masqué") ? "modele" : "";
     return { what: kind, verdict, basis, claims: found, checks, advice: advice.slice(0, 3), chance: kind === "message" ? chance : 0, asks };
   }

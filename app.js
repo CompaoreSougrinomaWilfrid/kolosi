@@ -38,8 +38,12 @@ const Page = (() => {
   // Le modèle de texte -----------------------------------------------------------------------------------------
   Verifier.load(claims);
   const weights = Int8Array.from(atob(model.weights), (c) => c.charCodeAt(0));
-  /* what the statistical model says of the text alone; 0.5 is where 1 % of ordinary messages are flagged */
+  /* what the statistical model says of the text alone; 0.5 is where 1 % of ordinary messages are flagged. The worst part of a long message counts */
   function opinion(message) {
+    const views = Texte.parts(message).map(reading), worst = views.reduce((a, b) => (b.chance > a.chance ? b : a));
+    return { ...worst, parts: views.length };
+  }
+  function reading(message) {
     const tokens = Texte.words(Texte.clean(message)), seen = new Map();
     for (const [bucket, word] of Texte.pieces(tokens)) if (!seen.has(bucket)) seen.set(bucket, word);
     const share = tokens.map(() => 0), norm = Math.sqrt(seen.size || 1);
@@ -91,20 +95,20 @@ const Page = (() => {
     return b;
   }));
 
+  const unread = (name, error) => { state.app = { file: name, verdict: "illisible", error: error instanceof Applis.Unreadable ? error.message : "le téléphone n'a pas pu l'ouvrir", powers: [] }; };
   function open(buffer, name) {
-    try { const a = Applis.read(buffer), { verdict, powers, name: brand } = Applis.judge(a); state.app = { file: name, ...a, verdict, powers, brand }; } catch (error) { state.app = { file: name, verdict: "illisible", error: error.message, powers: [] }; }
+    try { const a = Applis.read(buffer), { verdict, powers, name: brand, why } = Applis.judge(a); state.app = { file: name, ...a, verdict, powers, brand, why }; } catch (error) { unread(name, error); }
     check();
   }
-  async function take(file) {
+  async function take(file, name = file?.name) {
     if (!file) return;
-    if (file.size > 400e6) { state.app = { file: file.name, verdict: "illisible", error: "le fichier dépasse 400 Mo", powers: [] }; check(); return; }
-    $("answer").replaceChildren(el("div", "verdict rien", el("h2", "", "Lecture…"), el("p", "", file.name)));
-    try { open(await file.arrayBuffer(), file.name); } catch { state.app = { file: file.name, verdict: "illisible", error: "le téléphone n'a pas pu l'ouvrir", powers: [] }; check(); }
+    $("answer").replaceChildren(el("div", "verdict rien", el("h2", "", "Lecture…"), el("p", "", name)));
+    try { open(await Applis.gather(file), name); } catch (error) { unread(name, error); check(); }
   }
 
   const answerApp = (a) => {
     const say = new Map(Applis.GUIDE.powers.map((p) => [p.id, p.say])), parts = [];
-    const sign = a.verdict === "officielle" ? ["bon", `Oui, par ${a.brand}`] : a.verdict === "fausse" ? ["faux", `Pas par ${a.brand}`] : a.trial ? ["suspect", "Avec une clé d'essai : personne ne répond d'elle"] : a.maker ? ["ouvert", "Oui, mais par un inconnu"] : ["suspect", "Non"];
+    const sign = a.why === "mixte" ? ["suspect", `Par ${a.brand}, et par quelqu'un d'autre`] : a.verdict === "officielle" ? ["bon", `Oui, par ${a.brand}`] : a.verdict === "fausse" ? ["faux", `Pas par ${a.brand}`] : a.trial ? ["suspect", "Avec une clé d'essai : personne ne répond d'elle"] : a.maker ? ["ouvert", "Oui, mais par un inconnu"] : ["suspect", "Non"];
     if (a.verdict === "illisible") parts.push(el("p", "", `${cap(a.error)}.`));
     else {
       parts.push(el("h3", "", "Vérifications"), list([el("li", sign[0], "Est-elle signée ? ", el("b", "", sign[1]), el("span", "who", " · signature du fichier"))]));
@@ -142,18 +146,24 @@ const Page = (() => {
     });
 
     const worst = [r && [r.what, r.verdict], app && ["application", app.verdict]].filter(Boolean).sort((a, b) => RANK[b[1]] - RANK[a[1]])[0];
-    let [title, line] = claims.titles[worst[0]][(worst[0] === "message" && r.basis) || worst[1]].map((s) => s.split("{name}").join(app?.brand ?? ""));
-    if (worst[1] === "a_verifier" && r?.asks.some((k) => state[k] === null)) line = "Un vrai et un faux s'écrivent pareil. Répondez aux questions pour trancher.";
+    let [title, line] = claims.titles[worst[0]][(worst[0] === "application" ? app.why : r.basis) || worst[1]].map((s) => s.split("{name}").join(app?.brand ?? ""));
+    if (worst[1] === "a_verifier" && r.basis !== "reste" && r.asks.some((k) => state[k] === null)) line = "Un vrai et un faux s'écrivent pareil. Répondez aux questions pour trancher.";
     const proof = worst[0] === "message" && worst[1] === "arnaque" ? r.checks.find((c) => c.state === "faux") : null;      // what settles it goes on top
     if (proof) line = `${proof.question} ${cap(proof.answer)}.`;
     const advice = [...new Set([...(app && !["officielle", "rien"].includes(app.verdict) ? [claims.advice.app] : []), ...(r?.advice ?? [])])].slice(0, 3);
     const parts = [...questions];
     if (advice.length) parts.push(el("h3", "", "Que faire"), list(advice.map((a) => el("li", "todo", a))));
-    if (RANK[worst[1]] >= 3) parts.push(el("p", "late inside", (() => { const a = el("a", "", "C'est déjà fait ? ", el("b", "", "Gestes d'urgence")); a.href = "#urgence"; return a; })()));
+    const blackmail = !!r?.claims.some((c) => c.id === "chantage");
+    if (RANK[worst[1]] >= 3) {
+      const a = blackmail ? el("a", "", el("b", "", "Quoi faire, étape par étape")) : el("a", "", "C'est déjà fait ? ", el("b", "", "Gestes d'urgence"));
+      a.href = "#urgence";
+      if (blackmail) a.addEventListener("click", () => { state.case = "chantage"; urgent(); });
+      parts.push(el("p", "late inside", a));
+    }
     if (app) parts.push(...answerApp(app));
     const others = (r?.checks ?? []).filter((c) => c !== proof).sort((x, y) => ORDER.indexOf(x.state) - ORDER.indexOf(y.state));
     if (others.length) parts.push(el("h3", "", proof ? "Autres vérifications" : "Vérifications"), list(others.map((c) => el("li", c.state, `${c.question} `, el("b", "", cap(c.answer)), el("span", "who", ` · ${c.who}`)))));
-    const old = r && Liens.find(text).filter((u) => ["inconnu", "imitation"].includes(Liens.owner(u).kind))[0];
+    const old = r && Liens.find(text).map(Liens.final).filter((u) => ["inconnu", "imitation"].includes(Liens.owner(u).kind))[0];
     if (old && onTheWeb) parts.push(age(Liens.owner(old).owner));
     if (r?.claims.length) {
       const say = (k) => r.claims.filter((c) => c.kind === k).map((c) => c.say).join(", ");
@@ -161,7 +171,7 @@ const Page = (() => {
       parts.push(el("h3", "", "Ce que dit le message"), el("p", "", [a && `Il affirme ${a}.`, d && `Il demande ${d}.`].filter(Boolean).join(" ")));
     }
     if (r?.what === "message") parts.push(detail("Avis du modèle, sur le texte seul", modelView(view, r)));
-    const about = r ? [...new Set([...Verifier.phones(text), ...Liens.find(text).map((u) => Liens.owner(u)).filter((o) => !["officiel", "public"].includes(o.kind) && !Liens.PLATFORMS.has(o.owner)).map((o) => o.owner)])].filter((k) => !(k in claims.official_numbers)) : [];
+    const about = r ? [...new Set([...Verifier.phones(text), ...Liens.find(text).map((u) => Liens.owner(Liens.final(u))).filter((o) => !["officiel", "public"].includes(o.kind) && !Liens.PLATFORMS.has(o.owner)).map((o) => o.owner)])].filter((k) => !(k in claims.official_numbers)) : [];
     if (about.length) {
       const marks = await Promise.all(about.map(fingerprint));
       if (mine !== turn) return;
@@ -171,7 +181,7 @@ const Page = (() => {
         return el("div", "sent", el("span", "", el("b", "", /^\d+$/.test(k) ? k.match(/../g).join(" ") : k.replace(/\.(?=[^.]+$)/, "[.]")), el("code", "", marks[i])), b);
       }), el("p", "who", `Aujourd'hui, le signalement reste sur ce téléphone et vous prévient la prochaine fois. Avec les opérateurs, seule l'empreinte ci-dessus partirait : ni le texte, ni votre nom. Il en faudrait ${claims.reports_needed}, de personnes différentes, pour accuser un numéro.`)]));
     }
-    const tools = el("p", "acts", ...(RANK[worst[1]] >= 3 ? [press("Prévenir mes proches", "btn small", (e) => warn(title, r, app, advice, e.currentTarget))] : []));
+    const tools = el("p", "acts", ...(RANK[worst[1]] >= 3 && !blackmail ? [press("Prévenir mes proches", "btn small", (e) => warn(title, r, app, advice, e.currentTarget))] : []));
     if (voice()) tools.append(press("Écouter", "btn small", () => read(`${title}. ${line} ${advice.length ? `Que faire. ${advice.join(" ")}` : ""}`)));
     const held = box.contains(document.activeElement) ? document.activeElement.id : "";
     box.replaceChildren(el("div", `verdict ${TONE[worst[1]] ?? worst[1]}`, el("h2", "", title), el("p", "", line)), el("div", "reasons", ...(tools.children.length ? [...parts, tools] : parts)));
@@ -183,13 +193,13 @@ const Page = (() => {
     const top = Math.max(0.5, ...view.share.map(Math.abs)), mask = { url: "lien", tel: "numéro", somme: "somme", ussd: "formule", date: "date", nb: "nombre", mail: "courriel" };
     const read = el("div", "read", ...view.tokens.slice(0, 60).map((t, i) => {
       const s = el("span", t[0] === "<" ? "mask" : "", t[0] === "<" ? mask[t.slice(1, -1)] : t), k = view.share[i] / top;
-      if (Math.abs(k) > 0.15 && t[0] !== "<") s.style.background = `color-mix(in srgb, var(${k > 0 ? "--bad" : "--good"}) ${Math.round(45 * Math.abs(k))}%, transparent)`;
+      if (Math.abs(k) > 0.15 && t[0] !== "<") s.style.background = `rgba(${k > 0 ? "214,64,38" : "0,140,130"},${(0.45 * Math.abs(k)).toFixed(2)})`;
       return s;
     }));
     const gauge = el("div", `gauge${view.chance >= 0.5 ? " over" : ""}`, el("i"));
     gauge.firstChild.style.width = `${100 * view.chance}%`;
     const decided = r.checks.some((c) => ["faux", "bon", "suspect"].includes(c.state));
-    return [gauge, el("p", "who", `Indice ${nf(100 * view.chance)} sur 100, alerte à partir de 50. ${decided ? "Une vérification l'emporte sur cet avis." : "Aucune vérification ne tranche : cet avis compte."} Voici ce qu'il lit, numéros, sommes et liens cachés ; rouge : pousse vers l'arnaque, vert : vers le message ordinaire.`), read];
+    return [gauge, el("p", "who", `Indice ${nf(100 * view.chance)} sur 100, alerte à partir de 50. ${decided ? "Une vérification l'emporte sur cet avis." : "Aucune vérification ne tranche : cet avis compte."} ${view.parts > 1 ? "Voici le début du passage qui l'inquiète le plus" : "Voici ce qu'il lit"}, numéros, sommes et liens cachés ; rouge : pousse vers l'arnaque, vert : vers le message ordinaire.`), read];
   }
 
   /* an alert to pass on, without the trap itself: no live link, no full number */
@@ -219,8 +229,10 @@ const Page = (() => {
     const b = press("Depuis quand ce site existe-t-il ?", "btn small", async () => {
       b.disabled = true;
       line.textContent = "Recherche…";
+      const wait = new AbortController();
+      setTimeout(() => wait.abort(), 12000);
       try {
-        const answer = await fetch(`https://rdap.org/domain/${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(12000) });
+        const answer = await fetch(`https://rdap.org/domain/${encodeURIComponent(name)}`, { signal: wait.signal });
         const born = (await answer.json()).events?.find((e) => e.eventAction === "registration")?.eventDate;
         if (!born) throw new Error("no date");
         const days = Math.floor((Date.now() - new Date(born)) / 864e5);
@@ -355,7 +367,7 @@ const Page = (() => {
         const text = await box.match("texte"), file = await box.match("fichier");
         await Promise.all([box.delete("texte"), box.delete("fichier")]);
         if (text) choose(await text.text());
-        if (file) open(await file.arrayBuffer(), decodeURIComponent(file.headers.get("X-Name") ?? "application.apk"));
+        if (file) take(await file.blob(), decodeURIComponent(file.headers.get("X-Name") ?? "application.apk"));
       }).catch(() => {});
     }
   }

@@ -6,7 +6,7 @@ const Liens = (() => {
   const weights = new Int8Array(bytes(model.weights).buffer), bloom = bytes(seen.bits);
   const SUFFIXES = new Map(book.suffixes.split(";").map((e) => { const [t, v] = e.split(":"); return [t, new Set(v.split(","))]; }));
   const list = (s) => (s ? s.split(" ") : []);
-  const ENDINGS = new Set(list(book.endings)), OPEN = new Set(list(book.open)), HIDDEN = new Set(list(book.hidden)), TAILS = new Set(list(book.tails)), NAMESAKES = new Set(list(book.namesakes)), PLATFORMS = new Set(list(book.platforms));
+  const ENDINGS = new Set(list(book.endings)), OPEN = new Set(list(book.open)), HIDDEN = new Set(list(book.hidden)), TAILS = new Set(list(book.tails)), NAMESAKES = new Set(list(book.namesakes)), PLATFORMS = new Set(list(book.platforms)), STORES = new Set(list(book.stores));
   const OFFICIAL = new Map(), WORDS = new Map(), LABELS = new Map();
   for (const [b, e] of Object.entries(book.brands)) {
     for (const d of list(e.domains)) OFFICIAL.set(d, b);
@@ -23,7 +23,7 @@ const Liens = (() => {
   const upper = (c) => c !== c.toLowerCase() && c === c.toUpperCase();
 
   function find(message) {
-    const text = message.slice(0, 4000).replace(/(h(?:tt|xx)ps?)\s?:\s?\/\/\s?/gi, "$1://").replace(/[\[({]\s?(?:\.|dot|point)\s?[\])}]/gi, "."), out = [];
+    const text = Array.from(message).slice(0, Texte.READ).join("").replace(/(h(?:tt|xx)ps?)\s?:\s?\/\/\s?/gi, "$1://").replace(/[\[({]\s?(?:\.|dot|point)\s?[\])}]/gi, "."), out = [];
     for (let token of text.split(/\s+/)) {
       token = trim(token);
       if (SCHEME.test(token)) {
@@ -35,7 +35,7 @@ const Liens = (() => {
         if (ENDINGS.has(last.toLowerCase()) && !sentence && (!AMBIGUOUS.has(last.toLowerCase()) || token !== head || head.toLowerCase().startsWith("www.") || token === message.trim())) out.push(token);
       }
     }
-    return [...new Set(out)].slice(0, 5);
+    return [...new Set(out)].slice(0, 30);
   }
 
   const plain = (host) => host.normalize("NFKC").normalize("NFD").replace(/\p{M}/gu, "").replace(/[^\u0000-\u007f]/g, (c) => Texte.LOOKALIKES.get(c) ?? c);
@@ -86,8 +86,25 @@ const Liens = (() => {
     return ["", ""];
   }
 
+  /* Where a link really leads. A well-known site can carry another address (google.com/url?q=...): that one is judged.
+     Read only on sites we know: a stranger could write an official address inside its own to look honest. */
+  const INNER = /https?:\/\/[^\s"'<>]+/i, AMP = /^\/amp\/(?:s\/)?([^/?#]+\.[^/?#]+.*)$/;
+  function final(url) {
+    for (let k = 0; k < 4; k++) {
+      const p = split(url);
+      if (p.bait || !(OFFICIAL.has(p.owner) || PLATFORMS.has(p.owner) || PLATFORMS.has(p.host) || PUBLIC.some((s) => ("." + p.host).endsWith(s)))) break;
+      let path = p.path;
+      for (let i = 0; i < 3; i++) path = path.replace(/%([2-7][0-9a-f])/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+      const inner = path.match(INNER), amp = p.name === "google" ? path.match(AMP) : null;
+      if (!inner && !amp) break;
+      url = inner ? inner[0] : "https://" + amp[1];
+    }
+    return url;
+  }
+
   function owner(url) {
     const p = split(url), out = { ...p, kind: "inconnu", brand: "", why: "", apk: /\.(?:apk|xapk|apks)(?:$|[?#])/i.test(p.path) };
+    if (STORES.has(p.host) && p.path.replace(/^\/+|\/+$/g, "") && !p.bait) return { ...out, kind: "magasin" };
     if ((PLATFORMS.has(p.owner) || PLATFORMS.has(p.host)) && p.path.replace(/^\/+|\/+$/g, "") && !p.bait) return { ...out, kind: "ouvert" };
     if (OFFICIAL.has(p.owner) && !p.bait) return { ...out, kind: "officiel", brand: OFFICIAL.get(p.owner) };
     if (PUBLIC.some((s) => ("." + p.host).endsWith(s)) && !p.bait) return { ...out, kind: "public" };
@@ -96,7 +113,7 @@ const Liens = (() => {
     if (inside) return { ...out, kind: "imposture", brand: OFFICIAL.get(inside), why: `${inside} est écrit au début pour tromper` };
     if (how === "copié") return { ...out, kind: "imposture", brand: name, why: "le nom est mal écrit exprès" };
     if (name) return { ...out, kind: "imitation", brand: name };
-    if (HIDDEN.has(p.host) || HIDDEN.has(p.owner)) return { ...out, kind: "masqué" };
+    if (HIDDEN.has(p.host) || HIDDEN.has(p.owner) || HIDDEN.has(`${p.owner}/${p.path.replace(/^\/+/, "").split("/")[0]}`)) return { ...out, kind: "masqué" };
     if (IP.test(p.host)) return { ...out, kind: "chiffres" };
     return p.open ? { ...out, kind: "ouvert" } : out;
   }
@@ -134,6 +151,6 @@ const Liens = (() => {
     for (let i = 0; i < seen.hashes; i++) { const k = ((a + Math.imul(i, b)) >>> 0) % m; if (!(bloom[k >> 3] >> (k & 7) & 1)) return false; }
     return true;
   }
-  return { WORDS, LABELS, PLATFORMS, find, split, owner, pieces, score, known, near };
+  return { WORDS, LABELS, PLATFORMS, find, final, split, owner, pieces, score, known, near };
 })();
 if (typeof module !== "undefined") module.exports = Liens;

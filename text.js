@@ -48,8 +48,17 @@ const Texte = (() => {
     return out.join("");
   }
 
+  /* a long message is read in parts that overlap: a trap at its end weighs as much as on its own */
+  const PART = 2000, STEP = 1500, READ = 12000;
+  function parts(message) {
+    const s = Array.from(message), out = [];
+    if (s.length <= PART) return [message];
+    for (let i = 0; i < Math.min(s.length, READ) - PART + STEP; i += STEP) out.push(s.slice(i, i + PART).join(""));
+    return out;
+  }
+
   function clean(message) {
-    let s = Array.from(message).slice(0, 2000).join("").normalize("NFKC").replace(/[\u{10000}-\u{10ffff}]/gu, " ").toLowerCase();
+    let s = Array.from(message).slice(0, PART).join("").normalize("NFKC").replace(/[\u{10000}-\u{10ffff}]/gu, " ").toLowerCase();
     s = s.replace(HIDDEN, "").replace(SPACE, " ");
     s = s.normalize("NFD").replace(/\p{M}/gu, "").replace(/[^\u0000-\u007f]/g, (c) => LOOKALIKES.get(c) ?? c);
     for (const [rule, token] of [...PLACES, ...LINKS]) s = s.replace(rule, token);
@@ -59,15 +68,18 @@ const Texte = (() => {
     return s.replace(/([a-z])\1{2,}/g, "$1$1");
   }
 
-  const FOREIGN = "[\u0370-\u058f\u10a0-\u10ff\u13a0-\u167f\u2c80-\u2cff\u2d30-\u2d7f\ua4d0-\ua4ff\uab70-\uabbf]";
-  const MIXED = new RegExp(`[a-z]${FOREIGN}|${FOREIGN}[a-z]`);
+  /* Greek letters drawn like ours. The others (µ, Ω, β, π...) are signs and units: a disguise only between two of our letters */
+  const DRAWN = "\u0391\u0392\u0395\u0396\u0397\u0399\u039a\u039c\u039d\u039f\u03a1\u03a4\u03a5\u03a7\u03b1\u03b5\u03b7\u03b9\u03ba\u03bd\u03bf\u03c1\u03c4\u03c5\u03c7\u03f2\u03f3";
+  const FOREIGN = "[\u0400-\u058f\u10a0-\u10ff\u13a0-\u167f\u2c80-\u2cff\u2d30-\u2d7f\ua4d0-\ua4ff\uab70-\uabbf]";
+  const MIXED = new RegExp(`[a-zA-Z](?:${FOREIGN}|[${DRAWN}])|(?:${FOREIGN}|[${DRAWN}])[a-zA-Z]|[a-zA-Z][\u0370-\u03ff][a-zA-Z]`), ALONE = new RegExp(FOREIGN, "g");
   const INSIDE = /[a-z][\u00ad\u200b-\u200f\u2060-\u206f\ufeff]+[a-z]/;
   const SPELLED = /(?:^|[^a-z0-9])(?:[a-z][ .\-_]){3,}[a-z](?![a-z0-9])/g;
 
   function disguise(message) {
-    const s = Array.from(message).slice(0, 2000).join("").normalize("NFKC").toLowerCase();
+    const raw = Array.from(message).slice(0, PART).join("").normalize("NFKC"), s = raw.toLowerCase(), bare = raw.normalize("NFD").replace(/\p{M}/gu, "");
     if (INSIDE.test(s)) return "des caractères invisibles sont glissés dans les mots";
-    if (MIXED.test(s.normalize("NFD").replace(/\p{M}/gu, ""))) return "des lettres d'un autre alphabet imitent les nôtres";
+    const alone = bare.match(ALONE) ?? [];       /* a true Russian or Armenian word has letters that ours do not have */
+    if (MIXED.test(bare) || (alone.length && alone.every((c) => LOOKALIKES.has(c.toLowerCase())) && (bare.match(/[a-zA-Z]/g) ?? []).length > 9)) return "des lettres d'un autre alphabet imitent les nôtres";
     return (s.match(SPELLED) ?? []).length > 1 ? "des mots sont écrits lettre par lettre" : "";
   }
 
@@ -97,6 +109,6 @@ const Texte = (() => {
     return out;
   }
 
-  return { BUCKETS, LOOKALIKES, clean, words, pieces, fnv, disguise };
+  return { READ, parts, BUCKETS, LOOKALIKES, clean, words, pieces, fnv, disguise };
 })();
 if (typeof module !== "undefined") module.exports = Texte;

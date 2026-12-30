@@ -20,13 +20,10 @@
 
   // Un attaquant, six marques ----------------------------------------------------------------------------------
   const N = T.names, LANDS = { bf: "Burkina Faso", ci: "Côte d'Ivoire", sn: "Sénégal", ml: "Mali", ne: "Niger", tg: "Togo", bj: "Bénin" };
-  $("same").append(...N.same.rows.map((r) => {
-    const sub = r.address.slice(0, -N.same.owner.length - 1), dot = N.same.owner.lastIndexOf(".");
-    return el("div", "", el("b", "", r.name), el("span", "who", `${LANDS[r.country]}, parmi les ${nf(r.rank)} sites les plus visités`), el("code", "", sub, ".", el("mark", "", `${N.same.owner.slice(0, dot)}[.]${N.same.owner.slice(dot + 1)}`)));
-  }));
+  $("same").append(...N.same.map((r) => el("div", "", el("b", "", r.name), el("span", "who", `${LANDS[r.country]}, parmi les ${nf(r.rank)} sites les plus visités`), el("code", "", r.start, ".", el("mark", "", "nom masqué")))));
   const bf = N.countries.bf;
   $("same-text").textContent = fr_(`Rien qu'au Burkina, ${bf.traps} adresses de ce genre figurent parmi les ${nf(bf.sites)} sites les plus visités, dont ${bf.top5000} dans les 5 000 premiers. Dans les sept pays, ${N.new} des ${N.traps} n'apparaissaient dans aucune des listes de février, mai et août. Une liste noire arrive après coup ; chercher son propre nom, non.`);
-  $("same-note").append("Classement à la main d'après l'adresse seule : piège probable, à confirmer par chaque marque. Points remplacés par [.] pour qu'on ne puisse pas cliquer. Visites : ", from("crux"), ". La LONAB a déjà dénoncé un faux « LONAB CASINO » (", from("lonab"), ").");
+  $("same-note").append("Classement à la main d'après l'adresse seule : piège probable, à confirmer par chaque marque. La fin de ces six adresses est la même ; elle reste masquée tant qu'aucune marque ne l'a confirmée. Chaque marque peut demander sa liste. Visites : ", from("crux"), ". La LONAB a déjà dénoncé un faux « LONAB CASINO » (", from("lonab"), ").");
 
   // La chaîne --------------------------------------------------------------------------------------------------
   const THREADS = ["--t1", "--t2", "--t3", "--t4", "--t5"];
@@ -200,13 +197,15 @@
     "Aucun registre public ne dit à qui est un numéro. Sans opérateur partenaire, Kolosi ne connaît que le pays, quelques numéros officiels et vos propres signalements.",
     "Les fichiers .apk ne concernent qu'Android. Une application déjà installée se vérifie avec Play Protect, pas ici.",
     "Aucune donnée réelle d'opérations d'argent mobile n'est publique. Hors messages, les poids des signaux sont des hypothèses.",
-    "Le modèle de texte est faible sur les messages d'Afrique de l'Ouest francophone : presque tous les signalements français publics viennent de France. Il faut collecter.",
+    `Kolosi en laisse passer : ${T.whole.Francophone.scams[2]} arnaques sur ${T.whole.Francophone.scams[0]}, dans les messages français mis de côté. Presque tous viennent de France, il faut collecter ici.`,
+    "Une arnaque sans lien, sans numéro et sans ordre précis ressemble à un message ordinaire. Le texte seul ne peut pas trancher.",
     "Les arnaques par appel vocal ne sont vues que par le signal du télécom.",
+    `Des membres qui apprennent ensemble n'échangent aucun message, mais les poids envoyés en trahissent une partie : entre un message utilisé et un message inconnu, un centre trop curieux désigne le bon ${nf(10 * T.leak["0.0"].member)} fois sur 10, contre 5 par hasard. Brouiller ces poids le ramène à ${nf(10 * T.leak["0.3"].member)}. La garantie mathématique reste à faire.`,
     "L'empreinte d'un numéro protège des tiers, pas d'un membre malhonnête qui aurait la clé. La version suivante doit partager la clé.",
     "Le partage de signaux entre opérateurs n'a pas encore de base légale claire dans l'UEMOA. Il faut l'accord des autorités de protection des données.",
     "Les attaques informatiques viennent d'un laboratoire et datent de 2015.",
   ].map((t) => el("li", "", t)));
-  $("limits").children[7].append(" (", from("osiris"), ")");
+  [...$("limits").children].find((li) => li.textContent.startsWith("Le partage de signaux")).append(" (", from("osiris"), ")");
   $("sources").append(...facts.sources.map((s) => { const a = el("a", "", s.title); a.href = s.url; return el("li", "", a); }));
 
   for (const walk = document.createTreeWalker($("v-projet"), NodeFilter.SHOW_TEXT); walk.nextNode();) walk.currentNode.data = fr_(walk.currentNode.data);
