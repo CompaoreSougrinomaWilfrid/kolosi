@@ -1,6 +1,6 @@
 /* Keeps the page on the phone, and receives what other applications share. Nothing is sent anywhere. */
 "use strict";
-const STORE = "kolosi-8e7260ccc0fc", FILES = ["./", "index.html", "style.css", "data.js", "preuves.js", "text.js", "links.js", "apps.js", "verify.js", "chain.js", "app.js", "projet.js", "fonts/figtree.woff2", "fonts/familjen-grotesk.woff2", "manifest.webmanifest", "icone-192.png"];
+const STORE = "kolosi-a2f4b4954fee", FILES = ["./", "index.html", "style.css", "data.js", "preuves.js", "text.js", "links.js", "apps.js", "verify.js", "chain.js", "app.js", "tissu.js", "terrains.js", "projet.js", "fonts/figtree.woff2", "fonts/familjen-grotesk.woff2", "manifest.webmanifest", "icone-192.png"];
 
 addEventListener("install", (e) => e.waitUntil(caches.open(STORE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => skipWaiting())));
 addEventListener("activate", (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k !== STORE && k !== "partage").map((k) => caches.delete(k)))).then(() => clients.claim())));

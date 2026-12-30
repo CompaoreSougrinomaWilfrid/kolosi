@@ -18,7 +18,7 @@ const Page = (() => {
   const list = (items, cls = "") => el("ul", cls, ...items);
   const HOME = "https://compaoresougrinomawilfrid.github.io/kolosi/";
 
-  const state = { view: "verifier", message: "", sender: null, seen: null, app: null, reports: {}, operator: "orange", case: "argent", habits: {}, letter: {}, raw: "", project: null };
+  const state = { view: "accueil", message: "", sender: null, seen: null, app: null, reports: {}, operator: "orange", case: "argent", habits: {}, letter: {}, raw: "", project: null };
   /* what is worth keeping on this phone; never the messages */
   const KEPT = ["reports", "habits", "operator"];
   const recall = () => { try { const s = JSON.parse(localStorage.getItem("kolosi") ?? "{}"); for (const k of KEPT) if (s[k]) state[k] = s[k]; } catch { /* storage refused: the page still works */ } };
@@ -338,19 +338,20 @@ const Page = (() => {
   $("masked-copy").addEventListener("click", (e) => copy($("masked").textContent, e.currentTarget));
 
   // Rubriques --------------------------------------------------------------------------------------------------
-  const HOMEOF = (id) => ($(id)?.closest(".view")?.id ?? "v-verifier").slice(2);
+  const HOMEOF = (id) => ($(id)?.closest(".view")?.id ?? "v-accueil").slice(2);
+  const NETWORK = ["projet", "arnaques", "cyberattaques", "epidemies"];      // the network and its three fields: one entry in the menu, one script
   const OURS = ["preuves.js", "chain.js", "projet.js", "sw.js"];      // no other script can be added, even by a script (Trusted Types)
   const trusted = (window.trustedTypes ?? { createPolicy: (_, rules) => rules }).createPolicy("kolosi", { createScriptURL: (s) => { if (!OURS.includes(s)) throw new TypeError("script inconnu"); return s; } });
   const load = (src) => new Promise((ok, no) => { const s = el("script"); s.src = trusted.createScriptURL(src); s.onload = ok; s.onerror = no; document.body.append(s); });
   let project = null;
   function go(first = false) {
-    const id = decodeURIComponent(location.hash.slice(1)) || (first ? state.view : "verifier"), view = HOMEOF(id);
+    const id = decodeURIComponent(location.hash.slice(1)) || (first ? state.view : "accueil"), view = HOMEOF(id), entry = NETWORK.includes(view) ? "projet" : view;
     const changed = $(`v-${view}`).hidden;
     document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== `v-${view}`; });
-    document.querySelectorAll("header nav a").forEach((a) => { if (a.hash === `#${view}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    document.querySelectorAll("header nav a").forEach((a) => { if (a.hash === `#${entry}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     state.view = view;
     const land = () => { if (id === view) { if (changed || !first) window.scrollTo({ top: 0, behavior: "instant" }); } else $(id)?.scrollIntoView({ behavior: "instant" }); };
-    if (view === "projet") {
+    if (entry === "projet") {
       project ??= load("preuves.js").then(() => load("chain.js")).then(() => load("projet.js"));
       project.then(land, () => { $("limits").textContent = "Cette partie demande une connexion la première fois."; });
     }
@@ -382,7 +383,8 @@ const Page = (() => {
     addEventListener("appinstalled", () => { $("install").hidden = true; });
     $("install-go").addEventListener("click", () => offer?.prompt());
     if (new URLSearchParams(location.search).has("partage")) {
-      history.replaceState(null, "", "./");
+      history.replaceState(null, "", "./#verifier");
+      go();
       caches.open("partage").then(async (box) => {
         const text = await box.match("texte"), file = await box.match("fichier");
         await Promise.all([box.delete("texte"), box.delete("fichier")]);
@@ -392,7 +394,7 @@ const Page = (() => {
     }
   }
 
-  $("foot").textContent = `Kolosi est un nom de travail. Version ${version}, décembre 2026. Prototype : aucun opérateur n'est partenaire à ce jour. Kolosi ne demande jamais un code secret.`;
+  $("foot").textContent = `Kolosi est un nom de travail. Version ${version}, décembre 2026. Prototype : aucune institution n'est partenaire à ce jour. Kolosi ne demande jamais un code secret.`;
   for (const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); walk.nextNode();) if (!["SCRIPT", "STYLE"].includes(walk.currentNode.parentNode.tagName)) walk.currentNode.data = fr_(walk.currentNode.data);
 
   let ready = false;

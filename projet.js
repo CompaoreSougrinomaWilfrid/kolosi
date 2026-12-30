@@ -1,4 +1,5 @@
-/* The project: the problem, one attacker behind six brands, the chain, the measures, the calculator, the pilot.
+/* The network and its three fields: the guarantee, the scams (one attacker behind six brands, the chain, the measures, the
+   calculator), the attacks on computers, the epidemics, the pilot.
    Loaded only when that part is opened. No measured number is typed here: they all come from preuves.js. */
 "use strict";
 {
@@ -17,6 +18,13 @@
   $("figures").append(...facts.figures.map((f) => el("div", "", el("b", "", f.big, ...(f.unit ? [el("small", "", f.unit)] : [])), el("p", "", f.text), el("p", "src", from(f.source)))));
   $("elsewhere").append(...facts.elsewhere.map((f) => el("div", "", el("b", "", f.big), el("p", "", f.text), el("p", "src", from(f.source)))));
   $("src-probleme").append("(", from("plafond"), ", ", from("uemoa"), ")");
+
+  // La garantie ------------------------------------------------------------------------------------------------
+  const NET = PREUVES.network;
+  $("leaves").append(...[`Une table de sommes brouillées : ${nf(NET.bytes / 1000)} ko, une fois par saison`, "Un oui ou un non : le nouveau modèle fait-il au moins aussi bien chez vous ?", "Pour un compte signalé : une marque illisible, effacée après 90 jours"].map((t) => el("li", "", t)));
+  $("bound").textContent = pc(NET.bound, 1);
+  $("bound-text").textContent = "La chance maximale qu'a un espion de deviner si un client figure dans votre envoi. Il peut savoir tout le reste : vos autres clients, la méthode, les envois des autres membres. À pile ou face, il aurait 50 %.";
+  $("bound-price").textContent = `Cette protection se paie en volume : il faut environ 300 cas confirmés par institution et par saison pour y gagner. ${nf(NET.pilot.attacks)} attaques jouées contre ce réseau, ${nf(NET.pilot.stopped)} arrêtées ; elles ont été jouées par nous, et aucun cabinet extérieur ne l'a encore contrôlé.`;
 
   // Un attaquant, six marques ----------------------------------------------------------------------------------
   const N = T.names, LANDS = { bf: "Burkina Faso", ci: "Côte d'Ivoire", sn: "Sénégal", ml: "Mali", ne: "Niger", tg: "Togo", bj: "Bénin" };
@@ -96,10 +104,13 @@
   };
   const rows = (...kids) => el("div", "rows", ...kids);
   const card = (title, body, note, sources, full = false) => el("article", full ? "full" : "", el("h3", "", title), ...body, el("p", "src", note, " ", ...sources.flatMap((s, i) => [i ? ", " : "(", from(s)]), ")"));
-  const en = M.new_scam_English, fr = M.new_scam_French, at = M.attacks, sl = M.slow["1000"], ab = M.abidjan, dis = Object.fromEntries(M.disguises.map((d) => [d.test, d]));
+  const sl = M.slow["1000"], ab = M.abidjan, dis = Object.fromEntries(M.disguises.map((d) => [d.test, d]));
   const f1 = Object.fromEntries(M.benchmark.map((b) => [b.model, b]));
-  const cost = en["seul"].known[0] - en["réseau"].known[0], se = T.senders, L = T.links, LN = T.links_network, A = T.apps, O = T.ordinary, NET = PREUVES.network;
+  const se = T.senders, L = T.links, LN = T.links_network, A = T.apps, O = T.ordinary;
   const drawReplay = el("div", "replay", document.createElementNS("http://www.w3.org/2000/svg", "svg"));
+  $("bound-rows").append(rows(el("h3", "", "Chances de deviner si un message y figure"), bar("Sans garantie", NET.spy.inf.seen), bar("Meilleur espion essayé", NET.spy["0.5"].seen, true), bar("Limite démontrée", NET.bound, false, pc(NET.bound, 1)),
+    el("h3", "", `Arnaques d'un type jamais vu, avec ${nf(NET.seen.English.guaranteed[0][0])} cas par membre`), bar("Seul", NET.seen.English.alone[0]), bar("En réseau, avec garantie", NET.seen.English.guaranteed[0][1], true), bar("En réseau, sans garantie", NET.seen.English.open[0])),
+    el("p", "src", `${nf(NET.spy["0.5"].tries)} essais de l'espion sur de vrais signalements ; 50 % : pile ou face. Avec ${nf(NET.seen.English.guaranteed[1][0])} cas par membre, le réseau remonte à ${pc(NET.seen.English.guaranteed[1][1])}. (`, from("imc25"), ")"));
   $("proofs").append(
     card("La question la plus utile ne coûte rien : qui l'a envoyé ?", [
       el("p", "", "Un vrai avis de compte porte un nom. Une arnaque qui se fait passer pour un organisme arrive presque toujours d'un numéro ordinaire."),
@@ -118,15 +129,10 @@
       el("p", "", "Un contrôle qui crie au loup est vite ignoré. Part de ce qui est honnête et reçoit quand même « Méfiance » ou pire."),
       rows(bar("Conversations en français", O.chat[1], false, pc(O.chat[1], 1), 0.1), bar("Sites les plus visités de la région", O.sites[1], false, pc(O.sites[1], 1), 0.1), bar("Messages reçus, publicités comprises", O.phones[1], false, pc(O.phones[1], 1), 0.1), bar("Applications honnêtes", A.any[1], false, pc(A.any[1], 1), 0.1))],
       `Échelle de 0 à 10 %. ${nf(O.chat[0])} conversations, règles seules ; ${nf(L.n_west)} sites de sept pays, vrais pièges compris, annuaire complété en les lisant ; ${nf(O.phones[0])} messages de dix téléphones nigérians jamais vus (${pc(O.phones_fresh[1], 1)} sans les ${nf(O.phones[0] - O.phones_fresh[0])} envois de masse qui avaient aussi atteint un téléphone d'apprentissage). ${O.phones[2] ? `${pc(O.phones[2], 2)} de ces messages sont` : "Aucun de ces messages n'est"} déclaré « Arnaque ».`, ["exais", "crux", "kronodroid"]),
-    card("Une arnaque nouvelle pour une institution est reconnue grâce aux autres", [
-      el("p", "", "Quatre membres, chacun n'a jamais vu qu'un seul type d'arnaque. On teste les trois autres types."),
-      rows(el("h4", "", `${nf(M.reports_English)} signalements en anglais`), bar("Seul", en["seul"].unseen[0]), bar("En réseau", en["réseau"].unseen[0], true), el("h4", "", `${nf(M.reports_French)} signalements en français`), bar("Seul", fr["seul"].unseen[0]), bar("En réseau", fr["réseau"].unseen[0], true))],
-      `Fausses alertes : ${pc(en["réseau"].false_alarms[0], 1)} en anglais, ${pc(fr["réseau"].false_alarms[0], 1)} en français. ${cost > 0.005 ? `Sur les arnaques déjà connues, le modèle commun perd ${nf(100 * cost)} points en anglais.` : "Rien n'est perdu sur les arnaques déjà connues."}`, ["imc25", "mendeley", "exais"]),
-    card("Relier les institutions sans que personne puisse deviner un client", [
-      el("p", "", "Une fois par saison, chaque institution envoie une seule table de sommes, brouillée chez elle avant de partir. La limite est démontrée, puis essayée avec le meilleur espion possible : il connaît déjà tout le reste."),
-      rows(el("h4", "", "Chances de deviner si un message y figure (50 % : pile ou face)"), bar("Sans garantie", NET.spy.inf.seen), bar("Avec garantie, espion essayé", NET.spy["0.5"].seen, true), bar("Avec garantie, limite démontrée", NET.bound, false, pc(NET.bound, 1)),
-        el("h4", "", `Arnaques d'un type jamais vu, ${nf(NET.seen.English.guaranteed[0][0])} arnaques par membre, en anglais`), bar("Seul", NET.seen.English.alone[0]), bar("En réseau, avec garantie", NET.seen.English.guaranteed[0][1], true), bar("En réseau, sans garantie", NET.seen.English.open[0]))],
-      `La garantie se paie : elle demande du volume. Avec ${nf(NET.seen.English.guaranteed[1][0])} arnaques par membre, on remonte à ${pc(NET.seen.English.guaranteed[1][1])}. En français, il en faut environ ${nf(100 * Math.round(NET.seen.French.guaranteed[1][0] / 100))} pour y gagner (${pc(NET.seen.French.guaranteed[1][1])}, contre ${pc(NET.seen.French.alone[0])} seul). ${nf(NET.pilot.attacks)} attaques jouées contre ce réseau, ${nf(NET.pilot.stopped)} arrêtées, sur une seule machine et par nous-mêmes.`, ["imc25", "mendeley", "exais"]),
+    card("En français, relier demande environ 300 arnaques par institution", [
+      el("p", "", "Même essai que plus haut, sur les signalements en français. Avec trop peu de cas, le brouillage couvre ce qu'il y a à apprendre."),
+      rows(el("h4", "", "Arnaques d'un type jamais rencontré"), bar("Seul", NET.seen.French.alone[0]), ...NET.seen.French.guaranteed.slice(0, 2).map(([n, v], i) => bar(`Reliés, ${nf(i ? 10 * Math.round(n / 10) : n)} cas chacun`, v, i === 1)), bar("Reliés, sans garantie", NET.seen.French.open[0]))],
+      `${nf(M.reports_French)} vrais signalements, dix tirages. Le premier point est mesuré ; le second simule trois fois plus de cas. En dessous de ce volume, nous disons d'attendre.`, ["imc25", "exais"]),
     card("Le test qui a changé le produit : 34 vrais messages d'Abidjan", [
       el("p", "", `Sur le texte seul, le modèle ne vaut guère mieux que le hasard (aire sous la courbe ${nf(ab.auc, 2)}). ${ab.copies} des ${ab.scams} arnaques copient un vrai reçu mot pour mot : aucun modèle ne peut les voir, le registre de l'opérateur si.`),
       rows(el("h4", "", `Arnaques signalées, sur ${ab.scams}`), bar("Modèle seul", ab.model_caught / ab.scams, false, String(ab.model_caught)), bar("Avec vérifications", ab.caught / ab.scams, true, String(ab.caught)), el("h4", "", `Messages ordinaires signalés à tort, sur ${ab.plain}`), bar("Modèle seul", ab.model_false / ab.plain, false, String(ab.model_false)), bar("Avec vérifications", ab.false / ab.plain, true, String(ab.false)))],
@@ -135,13 +141,6 @@
       el("p", "", "Score F1 sur le banc public swahili, avec des scénarios d'arnaque absents de l'apprentissage."),
       rows(...[["Ensemble de modèles, publié", "Ensemble de modèles"], ["Notre modèle, 64 ko", "Notre modèle, un octet par poids"], ["Bayes naïf, publié", "Bayes naïf"], ["AfroXLMR, publié", "Transformeur AfroXLMR"], ["Vecteurs de LLaMA, 16 Mo", "Vecteurs tirés de LLaMA (WordLlama)"], ["Règle du téléphone, publiée", "Règle du téléphone"]].map(([name, key]) => bar(name, f1[key].swahili, name.startsWith("Notre"), nf(f1[key].swahili, 3))))],
       "Petit banc : 152 messages de test. Une ou deux erreurs séparent les trois premiers, ils se valent. Un modèle de langue garde sa place ailleurs, pour expliquer et traduire.", ["wdyri"]),
-    card(`Une attaque lente se trahit par la somme de ses gestes : ${pc(sl["preuves additionnées"][0])} détectées, contre ${pc(sl["une alerte à la fois"][0])}`, [
-      el("p", "wide-text", `Sept vraies connexions d'attaque (repérage, intrusion, porte dérobée) cachées dans 1 000 connexions ordinaires d'une machine. Une alerte à la fois, elles passent. Le graphique additionne les cinq indices les plus forts, connexion après connexion.`), drawReplay],
-      `Détection à 1 % de machines saines alertées. Si l'attaque se cache dans 5 000 connexions, on tombe à ${pc(M.slow["5000"]["preuves additionnées"][0])}. Scénario composé à partir de vraies connexions, pas une vraie campagne d'espionnage.`, ["unsw"], true),
-    card("Une attaque informatique inconnue aussi, avec le même moteur", [
-      el("p", "", "Une banque, un opérateur, un hôpital et une administration ; chacun n'a subi que deux ou trois des neuf familles d'attaques."),
-      rows(el("h4", "", "Attaques jamais vues"), bar("Seul", at["seul"].unseen[0]), bar("En réseau", at["réseau"].unseen[0], true), el("h4", "", "Attaques déjà vues"), bar("Seul", at["seul"].known[0]), bar("En réseau", at["réseau"].known[0], true))],
-      `Jeu de test officiel, ${pc(at["réseau"].false_alarms[0], 1)} de fausses alertes pour 1 % visé.`, ["unsw"]),
     card("Déguiser une arnaque la trahit, sauf en mélangeant les langues", [
       el("p", "", "Mêmes arnaques, réécrites pour tromper les filtres. Une lettre étrangère ou un mot coupé devient une preuve."),
       rows(...["Lettres sosies", "Alphabets jamais vus", "Mots coupés ou collés", "Mots anglais mélangés"].map((k) => bar(k, dis[k].with_check, true)), bar("Sans déguisement", dis["Aucun"].with_check))],
@@ -151,6 +150,17 @@
       rows(...[10, 50, 100, 200, 400].map((n) => bar(`${n} messages`, M.newcomer["seul"][n].caught[0], n === 200)))],
       `Partir du modèle d'autres langues n'aide pas (${pc(M.newcomer["réseau"][200].caught[0])} à 200 messages) : le réseau se construit langue par langue, et l'UEMOA partage le français.`, ["wdyri", "moz"]),
   );
+
+  // Cyberattaques ----------------------------------------------------------------------------------------------
+  $("wave").append(...facts.wave.map((w) => el("li", "", el("b", "", w.date), el("p", "", `${w.text} (`, from(w.source), ")"))));
+  $("rule47").append("À partir du 1er janvier 2027, la circulaire 011-2026 de la Commission bancaire permet aux établissements de l'UMOA de participer au partage d'information sur les menaces (article 47, ", from("article47"), "). Reste à le faire sans dire qui a été touché, ni comment : c'est ce que ce réseau doit permettre.");
+  $("slow-title").textContent = `Une attaque lente se trahit par la somme de ses gestes : ${pc(sl["preuves additionnées"][0])} détectées, contre ${pc(sl["une alerte à la fois"][0])}`;
+  $("slow").append(drawReplay, el("p", "src", `Détection à 1 % de machines saines alertées. Si l'attaque se cache dans 5 000 connexions, on tombe à ${pc(M.slow["5000"]["preuves additionnées"][0])}. Scénario composé à partir de vraies connexions, pas une vraie campagne d'espionnage. (`, from("unsw"), ")"));
+  const at = TISSU.cloth.attaques.unseen;
+  $("cyber-todo").append(el("li", "", el("b", "", "Lire les journaux d'un vrai réseau."), " Notre essai lit un jeu public, déjà mis en forme."),
+    el("li", "", el("b", "", "Refaire la mesure sur les attaques d'aujourd'hui."), " Celles-ci viennent d'un laboratoire et datent de 2015. (", from("unsw"), ")"),
+    el("li", "", el("b", "", "Regagner la marge de la garantie."), ` Avec elle, ${pc(at.garanti[0])} des attaques jamais subies sont reconnues ; sans elle, ${pc(at.ouvert[0])}.`),
+    el("li", "", el("b", "", "Travailler avec ceux qui partagent déjà des alertes."), " À Dakar, l'ACRC réunit 76 institutions. Leurs alertes sont écrites et lues par des personnes ; Kolosi y ajouterait un modèle qui apprend. (", from("acrc"), ")"));
 
   function drawTimeline() {
     const svg = drawReplay.firstChild, W = Math.max(280, svg.clientWidth || 600), H = 240, left = 8, right = 8, base = H - 30;
@@ -194,8 +204,10 @@
   $("steps").append(...[["Semaine 1", "Installation sur place. Accord écrit sur ce que le service lit. L'annuaire de la marque est validé et mis en ligne."], ["Semaines 2 et 3", "Lecture des arnaques passées. Mesure du poids de chaque signal."], ["Semaines 4 à 7", "Observation en direct : le service note, il ne bloque personne."], ["Semaine 8", "Rapport chiffré, contrôlé par le responsable fraude. Décision."]].map(([t, x]) => el("li", "", el("b", "", t), el("p", "", x))));
   $("stop-rule").textContent = `Règle d'arrêt, fixée d'avance : si moins de ${pc(worst)} des arnaques passées auraient été arrêtées à 3 fausses alertes pour une vraie, on s'arrête là.`;
   const he = Object.fromEntries(M.health.map((h) => [h.way, h])), alone = he["seul"], net = he["réseau"];
-  $("health-text").textContent = `Premier essai sur de vrais chiffres : les cas de COVID-19 de 54 pays africains. Chaque pays garde ses données, apprend avec les autres et publie un seul nombre par semaine, sa croissance. L'alerte dit si les cas vont au moins doubler dans les deux semaines.`;
-  $("health-limit").textContent = `Le gain est net (aire sous la courbe ${nf(alone.auc, 2)} seul, ${nf(net.auc, 2)} en réseau, gain de ${nf(net.gain_low, 2)} à ${nf(net.gain_high, 2)}). À 10 % de fausses alertes, il vient entièrement du signal des voisins. Mais deux doublements sur trois passent encore : c'est une piste, pas un outil.`;
+  const W = TISSU.waves;
+  $("health-text").textContent = `L'alerte dit si les cas vont au moins doubler dans les deux semaines. Sur ${nf(W.surges)} poussées en un an, un pays seul en annonce ${nf(W.seen.seul)}, une simple règle de croissance ${nf(W.seen["règle"])}, le réseau ${nf(W.seen["réseau"])}.`;
+  $("health-limit").textContent = `Le gain est net (aire sous la courbe ${nf(alone.auc, 2)} seul, ${nf(net.auc, 2)} en réseau, gain de ${nf(net.gain_low, 2)} à ${nf(net.gain_high, 2)}). À 10 % de fausses alertes, il vient entièrement du signal des voisins. Mais plus de la moitié des poussées passent encore, et les pays où l'on compte peu sont mal servis.`;
+  $("health-others").append("(", from("fael"), ")");
   $("health").append(rows(el("h3", "", `Doublements de cas annoncés, sur ${nf(net.waves)} semaines concernées, à 10 % de fausses alertes`), bar("Pays seul", alone.caught, false), bar("Règle de croissance", he["règle de croissance"].caught), bar("Modèle commun, sans les voisins", he["réseau, sans les voisins"].caught), bar("En réseau", net.caught, true)), el("p", "src", "Appris jusqu'en juin 2021, testé de juillet 2021 à juin 2022 (", from("jhu"), ")."));
   $("limits").append(...[
     "L'annuaire des adresses officielles a été dressé à partir de pages publiques. Chaque marque doit valider le sien avant une diffusion large.",
@@ -209,12 +221,13 @@
     "La clé qui masque les numéros est coupée en deux, chez deux responsables différents. S'ils s'entendaient, ils pourraient essayer tous les numéros.",
     "Le réseau entre institutions a tourné sur une seule machine et n'a été attaqué que par nous. Aucun cabinet extérieur ne l'a encore contrôlé.",
     "Le partage de signaux entre opérateurs n'a pas encore de base légale claire dans l'UEMOA. Il faut l'accord des autorités de protection des données.",
-    "Les attaques informatiques viennent d'un laboratoire et datent de 2015.",
+    "Les attaques informatiques viennent d'un laboratoire et datent de 2015. La garantie y a été mesurée, mais ce terrain n'est pas encore branché au réseau.",
+    "Pour les épidémies, le réseau ne partage que des chiffres de pays, sans personne derrière : la garantie n'y est pas nécessaire, l'accord des ministères si.",
   ].map((t) => el("li", "", t)));
   [...$("limits").children].find((li) => li.textContent.startsWith("Le partage de signaux")).append(" (", from("osiris"), ")");
   $("sources").append(...facts.sources.map((s) => { const a = el("a", "", s.title); a.href = s.url; return el("li", "", a); }));
 
-  for (const walk = document.createTreeWalker($("v-projet"), NodeFilter.SHOW_TEXT); walk.nextNode();) walk.currentNode.data = fr_(walk.currentNode.data);
+  for (const view of ["projet", "arnaques", "cyberattaques", "epidemies"]) for (const walk = document.createTreeWalker($(`v-${view}`), NodeFilter.SHOW_TEXT); walk.nextNode();) if (walk.currentNode.parentNode.tagName !== "SVG") walk.currentNode.data = fr_(walk.currentNode.data);
   if (S.ops === null) preset("burkina"); else { fill(); money(); }
   $("prior").value = S.prior;
   $("tolerance").value = S.tolerance;

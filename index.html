@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Kolosi</title>
-<meta name="description" content="Avant de payer par argent mobile, vérifiez un message, un lien, un numéro ou une application reçue. Gratuit, sans compte, sans rien envoyer.">
+<meta name="description" content="Kolosi relie des institutions face aux arnaques, aux cyberattaques et aux épidémies, sans montrer un seul client. Et chacun peut vérifier un message avant de payer.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Kolosi : avant de payer, vérifiez">
-<meta property="og:description" content="Un message, un lien, un numéro ou une application reçue : ce qui peut être prouvé, et quoi faire. Rien ne sort de votre téléphone.">
+<meta property="og:title" content="Kolosi : ce que l'un a vu, tous le reconnaissent">
+<meta property="og:description" content="Arnaques, cyberattaques, épidémies : des institutions apprennent ensemble, chacune garde ses données. Et chacun peut vérifier un message avant de payer.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; frame-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types kolosi">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://compaoresougrinomawilfrid.github.io/kolosi/">
@@ -24,13 +24,53 @@
 <body>
 <header class="band ink top">
   <div class="wide bar">
-    <a class="brand" href="#verifier"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h24M4 16h24M4 23h24" class="weft"/><path d="M9 4v8M9 20v8M16 4v3M16 12v8M16 25v3M23 4v8M23 20v8" class="warp"/></svg>Kolosi</a>
-    <nav aria-label="Rubriques"><a href="#verifier">Vérifier</a><a href="#urgence">Urgence</a><a href="#proteger">Me protéger</a><a href="#projet">Le projet</a></nav>
+    <a class="brand" href="#accueil"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h24M4 16h24M4 23h24" class="weft"/><path d="M9 4v8M9 20v8M16 4v3M16 12v8M16 25v3M23 4v8M23 20v8" class="warp"/></svg>Kolosi</a>
+    <nav aria-label="Rubriques"><a href="#verifier">Vérifier</a><a href="#urgence">Urgence</a><a href="#proteger">Me protéger</a><a href="#projet">Le réseau</a></nav>
   </div>
 </header>
 
 <main>
-<div class="view" id="v-verifier">
+<div class="view" id="v-accueil">
+<section class="band ink hero" id="accueil">
+  <div class="wide">
+    <h1>Ce que l'un a vu, tous le reconnaissent</h1>
+    <p class="lede">Kolosi relie des institutions face aux arnaques, aux cyberattaques et aux épidémies. Chacune garde ses données chez elle : seul ce qu'elle a appris circule.</p>
+    <p class="acts"><a class="btn hot" href="#verifier">Vérifier un message reçu</a><a class="btn line" href="#projet">Relier mon institution</a></p>
+    <div class="trial" id="essai"></div>
+  </div>
+</section>
+<div class="cloth" aria-hidden="true"></div>
+<section class="band" id="terrains">
+  <div class="wide">
+    <h2 class="big">Un réseau, trois terrains, et leur état réel</h2>
+    <div class="fields">
+      <a href="#arnaques" class="f1"><h3>Arnaques par argent mobile</h3><p class="state">Contrôle en ligne. Réseau prêt pour un premier essai.</p><p>Au Burkina, 104 millions de F CFA perdus en un mois. L'argent change d'opérateur en quelques secondes ; aucun ne voit l'arnaque entière.</p><span>Voir ce terrain</span></a>
+      <a href="#cyberattaques" class="f2"><h3>Cyberattaques</h3><p class="state">Mesuré en laboratoire. Reste à lire les journaux d'une vraie institution.</p><p>En novembre 2026, les pannes ont gagné plusieurs banques du Ghana en quatre jours. Fin décembre, la BOAD a été touchée.</p><span>Voir ce terrain</span></a>
+      <a href="#epidemies" class="f4"><h3>Épidémies</h3><p class="state">Recherche. Une piste, pas encore un outil.</p><p>54 pays africains : chacun garde ses chiffres, ne publie que leur croissance, et reçoit l'alerte de ses voisins.</p><span>Voir ce terrain</span></a>
+    </div>
+  </div>
+</section>
+<section class="band ink" id="secret">
+  <div class="wide split even">
+    <div><h2 class="big">Relier sans rien montrer</h2>
+      <p class="lede">Une fois par saison, chaque institution envoie une seule table de sommes, brouillée chez elle, après l'accord écrit d'une personne. Ni message, ni nom, ni numéro.</p>
+      <p class="acts"><a class="btn line" href="#garantie">Comment c'est démontré</a></p></div>
+    <div><p class="count"><b id="home-bound"></b></p><p>La chance maximale, démontrée, qu'a un espion de deviner si un client figure dans les données, même s'il connaît déjà tout le reste. À pile ou face, il aurait 50 %.</p></div>
+  </div>
+</section>
+<section class="band" id="pour-tous">
+  <div class="wide">
+    <h2 class="big">Et pour chacun, tout de suite et gratuitement</h2>
+    <div class="reflexes">
+      <div><h3><a href="#verifier">Vérifier</a></h3><p>Un message, un lien, un numéro ou une application, avant de payer. Rien ne sort de votre téléphone.</p></div>
+      <div><h3><a href="#urgence">Urgence</a></h3><p>Déjà payé, ou déjà donné un code ? Les gestes dans l'ordre, et le texte de votre plainte.</p></div>
+      <div><h3><a href="#proteger">Me protéger</a></h3><p>Huit gestes à faire une fois, et de quoi masquer vos données avant de partager un message.</p></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-verifier" hidden>
 <section class="band ink hero" id="verifier">
   <div class="wide">
     <h1>Avant de payer, vérifiez</h1>
@@ -116,10 +156,81 @@
 <div class="view" id="v-projet" hidden>
 <section class="band ink hero" id="projet">
   <div class="wide">
+    <h1>Apprendre ensemble, sans montrer un seul client</h1>
+    <p class="lede">Une arnaque, une intrusion ou une vague laisse une trace chez chacun, et personne ne voit l'ensemble. Kolosi relie ce que chaque institution a appris. Ce qu'elle sait de ses clients reste chez elle.</p>
+    <p class="acts"><a class="btn hot" href="#pilote">Proposer un pilote de 60 jours</a><a class="btn line" href="#garantie">Voir la garantie</a></p>
+    <nav class="inner scroll" aria-label="Parties du réseau"><a href="#saison">Une saison</a><a href="#garantie">Garantie</a><a href="#arnaques">Arnaques</a><a href="#cyberattaques">Cyberattaques</a><a href="#epidemies">Épidémies</a><a href="#pilote">Pilote</a><a href="#limites">Limites</a></nav>
+  </div>
+</section>
+<div class="cloth" aria-hidden="true"></div>
+
+<section class="band" id="saison">
+  <div class="wide">
+    <h2 class="big">Une saison, en quatre gestes</h2>
+    <ol class="steps">
+      <li><b>Chez vous</b><p>Le programme lit ce que vous avez déjà confirmé, sur votre machine. Il en fait des sommes, y ajoute du hasard, puis un masque.</p></li>
+      <li><b>Vous approuvez</b><p>Une fiche lisible dit ce qui va partir. Sans l'accord écrit d'une personne de votre maison, rien ne part.</p></li>
+      <li><b>Le centre additionne</b><p>Il reçoit des tables illisibles. Les masques ne s'annulent que dans la somme de toutes.</p></li>
+      <li><b>Le modèle revient</b><p>Signé par une personne. Vous l'essayez sur vos propres cas, et vous gardez l'ancien s'il est meilleur.</p></li>
+    </ol>
+    <div class="deal">
+      <div><h3>Ce qui sort</h3><ul id="leaves"></ul></div>
+      <div><h3>Ce qui ne sort jamais</h3><ul><li>Le texte d'un message, le contenu d'une connexion</li><li>Un nom, un solde, un numéro en clair</li><li>Vos totaux : le centre ne voit que la somme de tous</li></ul></div>
+      <div><h3>Ce que vous pouvez faire</h3><ul><li>Refuser un envoi, ou un modèle</li><li>Rejouer nos attaques chez vous, en une commande</li><li>Partir : vos traces sont effacées, votre modèle reste</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band ink" id="garantie">
+  <div class="wide">
+    <h2 class="big">Une garantie démontrée, pas une promesse</h2>
+    <div class="split even">
+      <div><p class="count"><b id="bound"></b></p><p id="bound-text"></p><p id="bound-price"></p></div>
+      <div id="bound-rows"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ailleurs">
+  <div class="wide">
+    <h2 class="big">Le principe a déjà marché ailleurs</h2>
+    <div class="figures two" id="elsewhere"></div>
+  </div>
+</section>
+
+<section class="band" id="pilote">
+  <div class="wide">
+    <h2 class="big">Le pilote : 60 jours, en observation, sans rien bloquer</h2>
+    <p class="wide-text">Il porte sur les arnaques, le terrain le plus avancé. Rien n'est relié pendant ces 60 jours : le service travaille chez vous, seul. Pour les cyberattaques, la première étape est de <a href="#reste-attaques">lire vos journaux</a>.</p>
+    <ol class="steps" id="steps"></ol>
+    <div class="deal">
+      <div><h3>Ce que l'institution apporte</h3><ul><li>Son annuaire : ses vrais sites, ses vrais numéros, la signature de son application</li><li>Ses arnaques confirmées des douze derniers mois et autant d'opérations ordinaires, lues sur place</li><li>Un responsable fraude, deux heures par semaine</li></ul></div>
+      <div><h3>Ce qu'elle reçoit</h3><ul><li>La liste des adresses qui empruntent son nom, chaque semaine</li><li>Le poids réel de chaque signal sur ses propres clients</li><li>Le nombre d'arnaques qui auraient été arrêtées, et le nombre de clients dérangés à tort</li></ul></div>
+      <div><h3>Ce qui ne sort jamais</h3><ul><li>Le texte des messages</li><li>Les noms, les soldes, les numéros en clair</li><li>Les opérations</li></ul></div>
+    </div>
+    <p class="verdict-line" id="stop-rule"></p>
+    <p class="wide-text">Pour un responsable sécurité : un dossier décrit ce qui sort, ce qui ne sort pas, la garantie, les attaques essayées et ce qui manque encore. Il est envoyé sur demande.</p>
+    <p class="acts"><a class="btn dark" href="https://compaoresougrinomawilfrid.github.io/#contact">Écrire à Wilfrid Compaoré</a></p>
+  </div>
+</section>
+
+<section class="band" id="limites">
+  <div class="wide">
+    <h2 class="big">Ce que cette version ne prouve pas</h2>
+    <ul class="limits" id="limits"></ul>
+    <h3>Sources</h3>
+    <ol class="sources" id="sources"></ol>
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-arnaques" hidden>
+<section class="band ink hero" id="arnaques">
+  <div class="wide">
     <h1>Une arnaque laisse des traces chez cinq acteurs. Aucun ne les voit toutes.</h1>
-    <p class="lede">Le contrôle gratuit est la porte d'entrée. Derrière, Kolosi relie ce que voient le téléphone, le télécom et les opérateurs d'argent mobile, pour arrêter l'envoi avant le retrait. Les messages, les noms et les numéros en clair restent chez chacun.</p>
-    <p class="acts"><a class="btn hot" href="#pilote">Proposer un pilote de 60 jours</a><a class="btn line" href="#preuves">Voir les mesures</a></p>
-    <nav class="inner scroll" aria-label="Parties du projet"><a href="#probleme">Le problème</a><a href="#reseau">Six marques, un propriétaire</a><a href="#chaine">La chaîne</a><a href="#preuves">Preuves</a><a href="#rentabilite">Rentabilité</a><a href="#pilote">Pilote</a><a href="#sante">Santé</a><a href="#limites">Limites</a></nav>
+    <p class="lede">Le contrôle gratuit est la porte d'entrée. Derrière, Kolosi relie ce que voient le téléphone, le télécom et les opérateurs d'argent mobile, pour arrêter l'envoi avant le retrait.</p>
+    <p class="acts"><a class="btn hot" href="#verifier">Essayer le contrôle</a><a class="btn line" href="#preuves">Voir les mesures</a></p>
+    <nav class="inner scroll" aria-label="Parties de ce terrain"><a href="#probleme">Le problème</a><a href="#tissu-arnaques">Seule ou reliée</a><a href="#reseau">Six marques, un propriétaire</a><a href="#chaine">La chaîne</a><a href="#preuves">Mesures</a><a href="#rentabilite">Rentabilité</a></nav>
   </div>
 </section>
 <div class="cloth" aria-hidden="true"></div>
@@ -132,7 +243,15 @@
   </div>
 </section>
 
-<section class="band ink" id="reseau">
+<section class="band ink" id="tissu-arnaques">
+  <div class="wide">
+    <h2 class="big">Une institution ne reconnaît bien que ce qu'elle a déjà subi</h2>
+    <p class="wide-text">Quatre institutions, chacune n'a rencontré qu'un seul type d'arnaque. Chaque fil dit quelle part des arnaques elle reconnaît.</p>
+    <div class="trial" id="trial-arnaques"></div>
+  </div>
+</section>
+
+<section class="band" id="reseau">
   <div class="wide">
     <h2 class="big">Six marques, trois pays, un seul propriétaire</h2>
     <p class="wide-text">Ces adresses figurent parmi les sites les plus visités de la région en novembre 2026. Chacune porte le nom d'une marque sans être dans son annuaire. Chaque marque n'y voit que son propre nom ; lues ensemble, elles désignent la même source.</p>
@@ -171,8 +290,6 @@
     <h2 class="big">Ce qui est mesuré, sur de vraies données publiques</h2>
     <p class="wide-text">Chaque mesure se refait avec une commande du code. Ce qui sert à tester est tenu à l'écart de l'apprentissage.</p>
     <div class="proofs" id="proofs"></div>
-    <h3 class="apart">Le principe a déjà marché ailleurs</h3>
-    <div class="figures two" id="elsewhere"></div>
   </div>
 </section>
 
@@ -197,42 +314,71 @@
   </div>
 </section>
 
-<section class="band" id="pilote">
+</div>
+
+<div class="view" id="v-cyberattaques" hidden>
+<section class="band ink hero" id="cyberattaques">
   <div class="wide">
-    <h2 class="big">Le pilote : 60 jours, en observation, sans rien bloquer</h2>
-    <ol class="steps" id="steps"></ol>
-    <div class="deal">
-      <div><h3>Ce que l'institution apporte</h3><ul><li>Son annuaire : ses vrais sites, ses vrais numéros, la signature de son application</li><li>Ses arnaques confirmées des douze derniers mois et autant d'opérations ordinaires, lues sur place</li><li>Un responsable fraude, deux heures par semaine</li></ul></div>
-      <div><h3>Ce qu'elle reçoit</h3><ul><li>La liste des adresses qui empruntent son nom, chaque semaine</li><li>Le poids réel de chaque signal sur ses propres clients</li><li>Le nombre d'arnaques qui auraient été arrêtées, et le nombre de clients dérangés à tort</li></ul></div>
-      <div><h3>Ce qui ne sort jamais</h3><ul><li>Le texte des messages</li><li>Les noms, les soldes, les numéros en clair</li><li>Les opérations</li></ul></div>
-    </div>
-    <p class="verdict-line" id="stop-rule"></p>
-    <p class="wide-text">Pour un responsable sécurité : un dossier décrit ce qui sort, ce qui ne sort pas, la garantie, les attaques essayées et ce qui manque encore. Il est envoyé sur demande.</p>
-    <p class="acts"><a class="btn dark" href="https://compaoresougrinomawilfrid.github.io/#contact">Écrire à Wilfrid Compaoré</a></p>
+    <h1>Une attaque subie par l'un devrait protéger les autres</h1>
+    <p class="lede">Une banque, un opérateur, un hôpital et une administration subissent des attaques différentes. Le même réseau leur apprend à reconnaître celles des autres, en ne regardant que la forme des connexions, jamais leur contenu.</p>
+    <p class="acts"><a class="btn hot" href="#tissu-attaques">Voir l'essai</a><a class="btn line" href="#reste-attaques">Ce qui manque avant un pilote</a></p>
+  </div>
+</section>
+<div class="cloth" aria-hidden="true"></div>
+
+<section class="band" id="vague">
+  <div class="wide">
+    <h2 class="big">Cinq semaines en Afrique de l'Ouest</h2>
+    <ol class="steps" id="wave"></ol>
+    <p class="wide-text" id="rule47"></p>
   </div>
 </section>
 
-<section class="band ink" id="sante">
+<section class="band ink" id="tissu-attaques">
   <div class="wide">
-    <h2 class="big">La même chaîne, ailleurs : une vague épidémique se voit d'abord chez le voisin</h2>
+    <h2 class="big">Neuf familles d'attaques, quatre institutions</h2>
+    <p class="wide-text">Chacune n'en a subi que deux ou trois, marquées d'un carré. On teste ensuite les neuf, sur des connexions jamais vues.</p>
+    <div class="trial" id="trial-attaques"></div>
+  </div>
+</section>
+
+<section class="band" id="attaque-lente">
+  <div class="wide">
+    <h2 class="big" id="slow-title"></h2>
+    <p class="wide-text">Un espion patient ne fait que sept gestes, noyés dans mille connexions ordinaires. Une alerte à la fois, il passe. Kolosi additionne les cinq indices les plus forts, connexion après connexion.</p>
+    <div id="slow"></div>
+  </div>
+</section>
+
+<section class="band ink" id="reste-attaques">
+  <div class="wide split even">
+    <div><h2 class="big">Ce qui manque avant un pilote</h2><p>Ce terrain est mesuré, pas branché. Voici ce qu'il faut faire avec une première institution.</p></div>
+    <ol class="tasks" id="cyber-todo"></ol>
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-epidemies" hidden>
+<section class="band ink hero" id="epidemies">
+  <div class="wide">
+    <h1>Une vague épidémique se voit d'abord chez le voisin</h1>
+    <p class="lede">Premier essai sur de vrais chiffres : les cas de COVID-19 de 54 pays africains. Chacun garde ses données, apprend avec les autres et publie un seul nombre par semaine, sa croissance.</p>
+    <div class="trial" id="trial-epidemies"></div>
+  </div>
+</section>
+<div class="cloth" aria-hidden="true"></div>
+<section class="band" id="sante">
+  <div class="wide">
+    <h2 class="big">Une piste, pas un outil</h2>
     <div class="split even">
-      <div><p id="health-text"></p><p id="health-limit"></p><p>Pour un hôpital, la partie intrusion sert telle quelle : elle ne regarde que la forme des connexions, jamais un dossier de patient.</p></div>
+      <div><p id="health-text"></p><p id="health-limit"></p><p>D'autres chercheurs suivent la même idée <span id="health-others"></span>. Pour un hôpital, la partie <a href="#cyberattaques">cyberattaques</a> sert plus tôt : elle ne regarde que la forme des connexions, jamais un dossier de patient.</p></div>
       <div id="health"></div>
     </div>
-  </div>
-</section>
-
-<section class="band" id="limites">
-  <div class="wide">
-    <h2 class="big">Ce que cette version ne prouve pas</h2>
-    <ul class="limits" id="limits"></ul>
-    <h3>Sources</h3>
-    <ol class="sources" id="sources"></ol>
   </div>
 </section>
 </div>
 </main>
 <footer class="band ink"><div class="wide"><p id="foot"></p><p>Projet de <a href="https://compaoresougrinomawilfrid.github.io">Wilfrid Compaoré</a>, doctorant en apprentissage fédéré frugal.</p></div></footer>
-<script src="data.js"></script><script src="text.js"></script><script src="links.js"></script><script src="apps.js"></script><script src="verify.js"></script><script src="app.js"></script>
+<script src="data.js"></script><script src="text.js"></script><script src="links.js"></script><script src="apps.js"></script><script src="verify.js"></script><script src="app.js"></script><script src="tissu.js"></script><script src="terrains.js"></script>
 </body>
 </html>
