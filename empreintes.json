@@ -1,0 +1,30 @@
+{
+ "version": "0.4.0",
+ "adresse": "https://compaoresougrinomawilfrid.github.io/kolosi/",
+ "fichiers": {
+  "LICENCES.md": "3e0702524097e8dd0fb30df5b4f1e3b35e1952535027c65c4c73a53ad3fe1c4a",
+  "README.md": "b754fee933adc20e16c3bfeb94971a678ce42f42e2acd40b3c2842819ae11fd0",
+  "age.html": "ca9640aecfb696f94a608b10a104285eb7f10b391fdeab156287f9447699ef6a",
+  "age.js": "fd067180d3ac4263bc9dcd4e34be813b8ebf498c208191e35c39a916d5671fc2",
+  "apercu.png": "8563ed688617e6a7f00aa7e347eee3b8158e0a821c04128206152f84417debeb",
+  "app.js": "a5d3aa21c2875eacde0a6b042eacade4945a79548512f1744c526fcb88aa6ee9",
+  "apps.js": "aca3a0fa8ef35740a8adbf757d2b4f5e76bd82e4391d93ef4024bc9334dd76df",
+  "chain.js": "480ed64502ac50aee5d024bc82cda25d3412f7a989e68e1b6f273ac1c125af6a",
+  "data.js": "d191829956604444773fea7163f61044dccb2118fe17371c686d01725f42fade",
+  "fonts/LICENCE.txt": "7e912dceafdbc4a90bc06edf588e951d0a481760f1ac9ba8db9a0332a8a92cd5",
+  "fonts/familjen-grotesk.woff2": "e93b12bc61bdb1f8d00e385d2586da081433817b298be18f6ae7b2203ed04fd1",
+  "fonts/figtree.woff2": "85d7f36bea5381fb9d47b8bf214dcac04a358c7f8676cb186cf0ecbc4ca3968f",
+  "icone-192.png": "7a52dd71c25397b77c0dccf8b53f6277af4cd1df3a1ea70e70840bf73b4e3f14",
+  "icone-512.png": "cefab3548b309b23bbb01fbe13770960c03ff90b372ffab91d25cca168c939cc",
+  "icone-pleine-512.png": "d96defb8f6ca036861353e4019d0b877333f8402035de8c19e53f07fa79f8ac0",
+  "index.html": "bf4f339e9c7686b5743fa2ec5b1e71af72e9a0237c62d7c4f826bdcde5998f0a",
+  "links.js": "fa7f21e4a20370c69194a823634b10bbd71c3608576bad61c894286e5b98fd7d",
+  "manifest.webmanifest": "3683b27309f3dab41ad0f1dbfe1e00ef96734d9f5b95bc9493e194be46674efd",
+  "preuves.js": "08d7768f3209353a80a98829da3b6e4b857f41b8bd6a1f2d3498a675c6e2b97e",
+  "projet.js": "6bbf066d0a7fc15ead8b9c49c59ed7d7481e1e0f31b0314c627955515f9c1576",
+  "style.css": "f69ebc7398b5156674dbb54bdc79fe82f1c064fb04b8cdf897239b7e2f270b5e",
+  "sw.js": "27894c86471ad44eccfbb488fc809a94b0f09bbb2237200a8cf014cf8ce8dbd4",
+  "text.js": "6d6c00abaf79870ef4f7d48918f0eeacb4f594003b532a944f7e3ec840ac8949",
+  "verify.js": "588c1ffd1c1e2cf9bcf22943c19f9d2389b7cb35cb9e0376b5c60c37bd920d2b"
+ }
+}

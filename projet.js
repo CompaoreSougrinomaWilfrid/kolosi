@@ -98,7 +98,7 @@
   const card = (title, body, note, sources, full = false) => el("article", full ? "full" : "", el("h3", "", title), ...body, el("p", "src", note, " ", ...sources.flatMap((s, i) => [i ? ", " : "(", from(s)]), ")"));
   const en = M.new_scam_English, fr = M.new_scam_French, at = M.attacks, sl = M.slow["1000"], ab = M.abidjan, dis = Object.fromEntries(M.disguises.map((d) => [d.test, d]));
   const f1 = Object.fromEntries(M.benchmark.map((b) => [b.model, b]));
-  const cost = en["seul"].known[0] - en["réseau"].known[0], se = T.senders, L = T.links, LN = T.links_network, A = T.apps, O = T.ordinary;
+  const cost = en["seul"].known[0] - en["réseau"].known[0], se = T.senders, L = T.links, LN = T.links_network, A = T.apps, O = T.ordinary, NET = PREUVES.network;
   const drawReplay = el("div", "replay", document.createElementNS("http://www.w3.org/2000/svg", "svg"));
   $("proofs").append(
     card("La question la plus utile ne coûte rien : qui l'a envoyé ?", [
@@ -117,11 +117,16 @@
     card("Combien de fois Kolosi se trompe", [
       el("p", "", "Un contrôle qui crie au loup est vite ignoré. Part de ce qui est honnête et reçoit quand même « Méfiance » ou pire."),
       rows(bar("Conversations en français", O.chat[1], false, pc(O.chat[1], 1), 0.1), bar("Sites les plus visités de la région", O.sites[1], false, pc(O.sites[1], 1), 0.1), bar("Messages reçus, publicités comprises", O.phones[1], false, pc(O.phones[1], 1), 0.1), bar("Applications honnêtes", A.any[1], false, pc(A.any[1], 1), 0.1))],
-      `Échelle de 0 à 10 %. ${nf(O.chat[0])} conversations, règles seules ; ${nf(L.n_west)} sites de sept pays, vrais pièges compris, annuaire complété en les lisant ; ${nf(O.phones[0])} messages de dix téléphones nigérians jamais vus. ${O.phones[2] ? `${pc(O.phones[2], 2)} de ces messages sont` : "Aucun de ces messages n'est"} déclaré « Arnaque ».`, ["exais", "crux", "kronodroid"]),
+      `Échelle de 0 à 10 %. ${nf(O.chat[0])} conversations, règles seules ; ${nf(L.n_west)} sites de sept pays, vrais pièges compris, annuaire complété en les lisant ; ${nf(O.phones[0])} messages de dix téléphones nigérians jamais vus (${pc(O.phones_fresh[1], 1)} sans les ${nf(O.phones[0] - O.phones_fresh[0])} envois de masse qui avaient aussi atteint un téléphone d'apprentissage). ${O.phones[2] ? `${pc(O.phones[2], 2)} de ces messages sont` : "Aucun de ces messages n'est"} déclaré « Arnaque ».`, ["exais", "crux", "kronodroid"]),
     card("Une arnaque nouvelle pour une institution est reconnue grâce aux autres", [
       el("p", "", "Quatre membres, chacun n'a jamais vu qu'un seul type d'arnaque. On teste les trois autres types."),
       rows(el("h4", "", `${nf(M.reports_English)} signalements en anglais`), bar("Seul", en["seul"].unseen[0]), bar("En réseau", en["réseau"].unseen[0], true), el("h4", "", `${nf(M.reports_French)} signalements en français`), bar("Seul", fr["seul"].unseen[0]), bar("En réseau", fr["réseau"].unseen[0], true))],
       `Fausses alertes : ${pc(en["réseau"].false_alarms[0], 1)} en anglais, ${pc(fr["réseau"].false_alarms[0], 1)} en français. ${cost > 0.005 ? `Sur les arnaques déjà connues, le modèle commun perd ${nf(100 * cost)} points en anglais.` : "Rien n'est perdu sur les arnaques déjà connues."}`, ["imc25", "mendeley", "exais"]),
+    card("Relier les institutions sans que personne puisse deviner un client", [
+      el("p", "", "Une fois par saison, chaque institution envoie une seule table de sommes, brouillée chez elle avant de partir. La limite est démontrée, puis essayée avec le meilleur espion possible : il connaît déjà tout le reste."),
+      rows(el("h4", "", "Chances de deviner si un message y figure (50 % : pile ou face)"), bar("Sans garantie", NET.spy.inf.seen), bar("Avec garantie, espion essayé", NET.spy["0.5"].seen, true), bar("Avec garantie, limite démontrée", NET.bound, false, pc(NET.bound, 1)),
+        el("h4", "", `Arnaques d'un type jamais vu, ${nf(NET.seen.English.guaranteed[0][0])} arnaques par membre, en anglais`), bar("Seul", NET.seen.English.alone[0]), bar("En réseau, avec garantie", NET.seen.English.guaranteed[0][1], true), bar("En réseau, sans garantie", NET.seen.English.open[0]))],
+      `La garantie se paie : elle demande du volume. Avec ${nf(NET.seen.English.guaranteed[1][0])} arnaques par membre, on remonte à ${pc(NET.seen.English.guaranteed[1][1])}. En français, il en faut environ ${nf(100 * Math.round(NET.seen.French.guaranteed[1][0] / 100))} pour y gagner (${pc(NET.seen.French.guaranteed[1][1])}, contre ${pc(NET.seen.French.alone[0])} seul). ${nf(NET.pilot.attacks)} attaques jouées contre ce réseau, ${nf(NET.pilot.stopped)} arrêtées, sur une seule machine et par nous-mêmes.`, ["imc25", "mendeley", "exais"]),
     card("Le test qui a changé le produit : 34 vrais messages d'Abidjan", [
       el("p", "", `Sur le texte seul, le modèle ne vaut guère mieux que le hasard (aire sous la courbe ${nf(ab.auc, 2)}). ${ab.copies} des ${ab.scams} arnaques copient un vrai reçu mot pour mot : aucun modèle ne peut les voir, le registre de l'opérateur si.`),
       rows(el("h4", "", `Arnaques signalées, sur ${ab.scams}`), bar("Modèle seul", ab.model_caught / ab.scams, false, String(ab.model_caught)), bar("Avec vérifications", ab.caught / ab.scams, true, String(ab.caught)), el("h4", "", `Messages ordinaires signalés à tort, sur ${ab.plain}`), bar("Modèle seul", ab.model_false / ab.plain, false, String(ab.model_false)), bar("Avec vérifications", ab.false / ab.plain, true, String(ab.false)))],
@@ -200,8 +205,9 @@
     `Kolosi en laisse passer : ${T.whole.Francophone.scams[2]} arnaques sur ${T.whole.Francophone.scams[0]}, dans les messages français mis de côté. Presque tous viennent de France, il faut collecter ici.`,
     "Une arnaque sans lien, sans numéro et sans ordre précis ressemble à un message ordinaire. Le texte seul ne peut pas trancher.",
     "Les arnaques par appel vocal ne sont vues que par le signal du télécom.",
-    `Des membres qui apprennent ensemble n'échangent aucun message, mais les poids envoyés en trahissent une partie : entre un message utilisé et un message inconnu, un centre trop curieux désigne le bon ${nf(10 * T.leak["0.0"].member)} fois sur 10, contre 5 par hasard. Brouiller ces poids le ramène à ${nf(10 * T.leak["0.3"].member)}. La garantie mathématique reste à faire.`,
-    "L'empreinte d'un numéro protège des tiers, pas d'un membre malhonnête qui aurait la clé. La version suivante doit partager la clé.",
+    `La garantie protège chaque client pour une saison par an. Un client de deux institutions compte dans deux tables : la limite passe alors de ${pc(NET.bound, 1)} à ${pc(NET.bound_two, 1)}.`,
+    "La clé qui masque les numéros est coupée en deux, chez deux responsables différents. S'ils s'entendaient, ils pourraient essayer tous les numéros.",
+    "Le réseau entre institutions a tourné sur une seule machine et n'a été attaqué que par nous. Aucun cabinet extérieur ne l'a encore contrôlé.",
     "Le partage de signaux entre opérateurs n'a pas encore de base légale claire dans l'UEMOA. Il faut l'accord des autorités de protection des données.",
     "Les attaques informatiques viennent d'un laboratoire et datent de 2015.",
   ].map((t) => el("li", "", t)));

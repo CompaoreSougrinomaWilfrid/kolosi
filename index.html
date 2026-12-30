@@ -7,7 +7,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kolosi : avant de payer, vérifiez">
 <meta property="og:description" content="Un message, un lien, un numéro ou une application reçue : ce qui peut être prouvé, et quoi faire. Rien ne sort de votre téléphone.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https:; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; frame-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types kolosi">
+<meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://compaoresougrinomawilfrid.github.io/kolosi/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-192.png">
@@ -116,7 +117,7 @@
 <section class="band ink hero" id="projet">
   <div class="wide">
     <h1>Une arnaque laisse des traces chez cinq acteurs. Aucun ne les voit toutes.</h1>
-    <p class="lede">Le contrôle gratuit est la porte d'entrée. Derrière, Kolosi relie ce que voient le téléphone, le télécom et les opérateurs d'argent mobile, pour arrêter l'envoi avant le retrait. Les données des clients restent chez chacun.</p>
+    <p class="lede">Le contrôle gratuit est la porte d'entrée. Derrière, Kolosi relie ce que voient le téléphone, le télécom et les opérateurs d'argent mobile, pour arrêter l'envoi avant le retrait. Les messages, les noms et les numéros en clair restent chez chacun.</p>
     <p class="acts"><a class="btn hot" href="#pilote">Proposer un pilote de 60 jours</a><a class="btn line" href="#preuves">Voir les mesures</a></p>
     <nav class="inner scroll" aria-label="Parties du projet"><a href="#probleme">Le problème</a><a href="#reseau">Six marques, un propriétaire</a><a href="#chaine">La chaîne</a><a href="#preuves">Preuves</a><a href="#rentabilite">Rentabilité</a><a href="#pilote">Pilote</a><a href="#sante">Santé</a><a href="#limites">Limites</a></nav>
   </div>
@@ -168,7 +169,7 @@
 <section class="band" id="preuves">
   <div class="wide">
     <h2 class="big">Ce qui est mesuré, sur de vraies données publiques</h2>
-    <p class="wide-text">Chaque mesure se refait avec une commande du code. Ce qui sert à tester n'a jamais servi à apprendre.</p>
+    <p class="wide-text">Chaque mesure se refait avec une commande du code. Ce qui sert à tester est tenu à l'écart de l'apprentissage.</p>
     <div class="proofs" id="proofs"></div>
     <h3 class="apart">Le principe a déjà marché ailleurs</h3>
     <div class="figures two" id="elsewhere"></div>
@@ -206,6 +207,7 @@
       <div><h3>Ce qui ne sort jamais</h3><ul><li>Le texte des messages</li><li>Les noms, les soldes, les numéros en clair</li><li>Les opérations</li></ul></div>
     </div>
     <p class="verdict-line" id="stop-rule"></p>
+    <p class="wide-text">Pour un responsable sécurité : un dossier décrit ce qui sort, ce qui ne sort pas, la garantie, les attaques essayées et ce qui manque encore. Il est envoyé sur demande.</p>
     <p class="acts"><a class="btn dark" href="https://compaoresougrinomawilfrid.github.io/#contact">Écrire à Wilfrid Compaoré</a></p>
   </div>
 </section>

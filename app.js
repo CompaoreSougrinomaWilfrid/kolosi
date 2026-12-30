@@ -164,7 +164,7 @@ const Page = (() => {
     const others = (r?.checks ?? []).filter((c) => c !== proof).sort((x, y) => ORDER.indexOf(x.state) - ORDER.indexOf(y.state));
     if (others.length) parts.push(el("h3", "", proof ? "Autres vérifications" : "Vérifications"), list(others.map((c) => el("li", c.state, `${c.question} `, el("b", "", cap(c.answer)), el("span", "who", ` · ${c.who}`)))));
     const old = r && Liens.find(text).map(Liens.final).filter((u) => ["inconnu", "imitation"].includes(Liens.owner(u).kind))[0];
-    if (old && onTheWeb) parts.push(age(Liens.owner(old).owner));
+    if (old && online && /^[a-z0-9.-]+$/.test(Liens.owner(old).owner)) parts.push(age(Liens.owner(old).owner));
     if (r?.claims.length) {
       const say = (k) => r.claims.filter((c) => c.kind === k).map((c) => c.say).join(", ");
       const a = say("affirme"), d = say("demande");
@@ -222,24 +222,36 @@ const Page = (() => {
     speechSynthesis.speak(u);
   }
 
-  /* the only request the page can make, and only on a click: the public register of site names */
-  const onTheWeb = /\.github\.io$|^localhost$/.test(location.hostname);
+  /* The page has no right to any request (see its rules in the head). On a click, a frame apart, which sees nothing of
+     the page, asks the official register the age of a site: it receives this name and nothing else. */
+  const online = !!document.querySelector("link[rel=manifest]");
   function age(name) {
     const line = el("p", "who", `N'envoie que « ${name} » à l'annuaire public des noms de sites.`);
-    const b = press("Depuis quand ce site existe-t-il ?", "btn small", async () => {
+    const b = press("Depuis quand ce site existe-t-il ?", "btn small", () => {
       b.disabled = true;
       line.textContent = "Recherche…";
-      const wait = new AbortController();
-      setTimeout(() => wait.abort(), 12000);
-      try {
-        const answer = await fetch(`https://rdap.org/domain/${encodeURIComponent(name)}`, { signal: wait.signal });
-        const born = (await answer.json()).events?.find((e) => e.eventAction === "registration")?.eventDate;
-        if (!born) throw new Error("no date");
-        const days = Math.floor((Date.now() - new Date(born)) / 864e5);
+      const frame = el("iframe");
+      frame.setAttribute("sandbox", "allow-scripts");      // no access to the page, to its storage, nor to the address bar
+      frame.referrerPolicy = "no-referrer";
+      frame.hidden = true;
+      frame.src = "age.html";
+      const done = (date) => {
+        removeEventListener("message", hear);
+        clearTimeout(limit);
+        frame.remove();
+        b.disabled = false;
+        const day = new Date(date), days = Math.floor((Date.now() - day) / 864e5);
+        if (!(days >= 0)) { line.textContent = "L'annuaire n'a pas répondu, ou ne connaît pas cette adresse."; return; }
         line.className = days < 120 ? "alarm" : "who";
-        line.textContent = fr_(`Créé le ${new Date(born).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}, il y a ${days < 60 ? `${nf(days)} jours` : days < 730 ? `${nf(days / 30.4)} mois` : `${nf(days / 365)} ans`}. ${days < 120 ? "Un site aussi jeune qui parle d'argent est un signe de piège." : "Un vieux site n'est pas toujours honnête."}`);
-      } catch { line.textContent = "L'annuaire n'a pas répondu, ou ne connaît pas cette adresse."; }
-      b.disabled = false;
+        line.textContent = fr_(`Créé le ${day.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}, il y a ${days < 60 ? `${nf(days)} jours` : days < 730 ? `${nf(days / 30.4)} mois` : `${nf(days / 365)} ans`}. ${days < 120 ? "Un site aussi jeune qui parle d'argent est un signe de piège." : "Un vieux site n'est pas toujours honnête."}`);
+      };
+      const hear = (e) => {
+        if (e.source !== frame.contentWindow || typeof e.data?.born !== "string") return;
+        if (e.data.site === "") frame.contentWindow.postMessage({ site: name }, "*"); else if (e.data.site === name) done(e.data.born);
+      };
+      const limit = setTimeout(done, 15000, NaN);
+      addEventListener("message", hear);
+      document.body.append(frame);
     });
     return el("div", "age", b, line);
   }
@@ -327,7 +339,9 @@ const Page = (() => {
 
   // Rubriques --------------------------------------------------------------------------------------------------
   const HOMEOF = (id) => ($(id)?.closest(".view")?.id ?? "v-verifier").slice(2);
-  const load = (src) => new Promise((ok, no) => { const s = el("script"); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
+  const OURS = ["preuves.js", "chain.js", "projet.js", "sw.js"];      // no other script can be added, even by a script (Trusted Types)
+  const trusted = (window.trustedTypes ?? { createPolicy: (_, rules) => rules }).createPolicy("kolosi", { createScriptURL: (s) => { if (!OURS.includes(s)) throw new TypeError("script inconnu"); return s; } });
+  const load = (src) => new Promise((ok, no) => { const s = el("script"); s.src = trusted.createScriptURL(src); s.onload = ok; s.onerror = no; document.body.append(s); });
   let project = null;
   function go(first = false) {
     const id = decodeURIComponent(location.hash.slice(1)) || (first ? state.view : "verifier"), view = HOMEOF(id);
@@ -355,8 +369,14 @@ const Page = (() => {
   if (typeof speechSynthesis !== "undefined") speechSynthesis.addEventListener?.("voiceschanged", () => { if (state.message || state.app) check(); }, { once: true });
 
   /* installed on the phone: works without connection, and receives what other applications share */
-  if (document.querySelector("link[rel=manifest]") && "serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (online && top !== self) {      // shown inside somebody else's page: nothing to click but the way to the real one
+    const way = el("a", "", "Ouvrir Kolosi");
+    way.href = HOME; way.target = "_top";
+    document.body.replaceChildren(el("p", "wide", way));
+    throw new Error("Kolosi ne s'affiche pas dans une autre page");
+  }
+  if (online && "serviceWorker" in navigator) {
+    navigator.serviceWorker.register(trusted.createScriptURL("sw.js")).catch(() => {});
     let offer = null;
     addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); offer = e; $("install").hidden = false; });
     addEventListener("appinstalled", () => { $("install").hidden = true; });
